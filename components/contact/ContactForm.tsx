@@ -147,7 +147,6 @@ export function ContactForm({ locale, f, privacyHref }: { locale: Locale; f: Dic
       <div className="sm:col-span-2">
         <button type="submit" className={leafClass("dark")} disabled={state === "sending"}>
           <span>{state === "sending" ? f.sending : f.send}</span>
-          <span className="stem" aria-hidden="true" />
         </button>
       </div>
     </form>

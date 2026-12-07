@@ -9,8 +9,50 @@ function prng(seed: number) {
   };
 }
 
-const leafPath = (len: number, width: number) =>
-  `M0 0 C ${len * 0.25} ${-width}, ${len * 0.75} ${-width}, ${len} 0 C ${len * 0.75} ${width}, ${len * 0.25} ${width}, 0 0 Z`;
+type Pt = [number, number];
+const DEG = Math.PI / 180;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Point and tangent on a cubic Bezier curve. */
+function bez(a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt {
+  const u = 1 - t;
+  return [
+    u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+    u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+  ];
+}
+function bezAngle(a: Pt, b: Pt, c: Pt, d: Pt, t: number): number {
+  const u = 1 - t;
+  const dx = 3 * u * u * (b[0] - a[0]) + 6 * u * t * (c[0] - b[0]) + 3 * t * t * (d[0] - c[0]);
+  const dy = 3 * u * u * (b[1] - a[1]) + 6 * u * t * (c[1] - b[1]) + 3 * t * t * (d[1] - c[1]);
+  return Math.atan2(dy, dx);
+}
+
+/** A pointed leaf that starts at `base` and grows in direction `angle` (radians). */
+function leafD(base: Pt, angle: number, len: number, half: number): string {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const p = (x: number, y: number) => `${r1(base[0] + x * cos - y * sin)} ${r1(base[1] + x * sin + y * cos)}`;
+  return `M${p(0, 0)} C${p(len * 0.22, -half * 1.15)} ${p(len * 0.64, -half * 1.05)} ${p(len, 0)} C${p(len * 0.68, half * 0.95)} ${p(len * 0.26, half * 1.05)} ${p(0, 0)}Z`;
+}
+
+/** A stem that tapers from w0 to w1 along the curve, as a filled outline with the same winding as the leaves. */
+function stemD(a: Pt, b: Pt, c: Pt, d: Pt, w0: number, w1: number, steps = 28): string {
+  const one: Pt[] = [];
+  const two: Pt[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const [x, y] = bez(a, b, c, d, t);
+    const ang = bezAngle(a, b, c, d, t);
+    const w = (w0 + (w1 - w0) * t) / 2;
+    const nx = -Math.sin(ang) * w;
+    const ny = Math.cos(ang) * w;
+    one.push([x - nx, y - ny]);
+    two.push([x + nx, y + ny]);
+  }
+  const pts = [...one, ...two.reverse()];
+  return `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join(" L")}Z`;
+}
 
 /** Small leaf glyph used as a separator or marker. */
 export function LeafMark({ className, style }: { className?: string; style?: CSSProperties }) {
@@ -22,11 +64,11 @@ export function LeafMark({ className, style }: { className?: string; style?: CSS
   );
 }
 
-/** Line-art fern frond that draws itself when revealed. */
+/** Line-art fern frond that draws itself when revealed. Leaflets sit exactly on the curved stem. */
 export function Fern({
   className,
   style,
-  leaflets = 13,
+  leaflets = 12,
   seed = 7,
 }: {
   className?: string;
@@ -35,23 +77,26 @@ export function Fern({
   seed?: number;
 }) {
   const rnd = prng(seed);
+  const A: Pt = [100, 396];
+  const B: Pt = [114, 290];
+  const C: Pt = [86, 160];
+  const D: Pt = [106, 22];
   const items = [];
   for (let i = 0; i < leaflets; i++) {
-    const t = i / leaflets;
-    const y = 380 - t * 340;
-    const x = 100 + Math.sin(t * 2.4) * 22;
-    const len = 78 * (1 - t * 0.78) + rnd() * 6;
-    const w = len * 0.22;
-    const angle = 28 + t * 18;
+    const t = 0.07 + (i / leaflets) * 0.85;
+    const base = bez(A, B, C, D, t);
+    const tan = bezAngle(A, B, C, D, t);
+    const spread = (62 - t * 24) * DEG;
+    const len = 76 * (1 - t * 0.72) * (0.94 + rnd() * 0.12);
+    const half = len * 0.2;
     items.push(
-      <g key={`l${i}`} transform={`translate(${x} ${y}) rotate(${-180 + angle})`}>
-        <path d={leafPath(len, w)} pathLength={1} style={{ "--d": `${300 + i * 90}ms` } as CSSProperties} />
-      </g>,
-      <g key={`r${i}`} transform={`translate(${x} ${y}) rotate(${-angle})`}>
-        <path d={leafPath(len, w)} pathLength={1} style={{ "--d": `${340 + i * 90}ms` } as CSSProperties} />
-      </g>,
+      <path key={`l${i}`} d={leafD(base, tan - spread, len, half)} pathLength={1} style={{ "--d": `${300 + i * 90}ms` } as CSSProperties} />,
+      <path key={`r${i}`} d={leafD(base, tan + spread, len, half)} pathLength={1} style={{ "--d": `${340 + i * 90}ms` } as CSSProperties} />,
     );
   }
+  items.push(
+    <path key="tip" d={leafD(D, bezAngle(A, B, C, D, 1), 26, 5.5)} pathLength={1} style={{ "--d": `${300 + leaflets * 90}ms` } as CSSProperties} />,
+  );
   return (
     <svg
       viewBox="0 0 200 400"
@@ -61,32 +106,40 @@ export function Fern({
       stroke="currentColor"
       strokeWidth="1.1"
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M100 395 C 118 300, 82 200, 112 40" pathLength={1} />
+      <path d={`M${A.join(" ")} C${B.join(" ")} ${C.join(" ")} ${D.join(" ")}`} pathLength={1} />
       {items}
     </svg>
   );
 }
 
-/** A soft branch silhouette for decorative corners. */
-export function Branch({ className, style, seed = 3, leaves = 16 }: { className?: string; style?: CSSProperties; seed?: number; leaves?: number }) {
+/**
+ * A leafy branch silhouette for decorative corners. Leaves alternate along a tapering stem and shrink
+ * towards the tip. Everything is one path, so overlaps never darken when the colour is translucent.
+ */
+export function Branch({ className, style, seed = 3, leaves = 13 }: { className?: string; style?: CSSProperties; seed?: number; leaves?: number }) {
   const rnd = prng(seed);
-  const shapes = [];
+  const A: Pt = [16, 70];
+  const B: Pt = [170, 74];
+  const C: Pt = [330, 126];
+  const D: Pt = [500, 164];
+  const parts = [stemD(A, B, C, D, 5, 1.4)];
   for (let i = 0; i < leaves; i++) {
-    const t = i / leaves;
-    const x = 20 + t * 460;
-    const y = 60 + Math.sin(t * 3.1) * 40 + t * 70;
+    const t = 0.06 + (i / leaves) * 0.88 + (rnd() - 0.5) * 0.02;
+    const base = bez(A, B, C, D, t);
+    const tan = bezAngle(A, B, C, D, t);
     const side = i % 2 === 0 ? -1 : 1;
-    const len = 60 + rnd() * 50 - t * 20;
-    const rot = side * (35 + rnd() * 30) + t * 20;
-    shapes.push(<path key={i} d={leafPath(len, len * 0.32)} transform={`translate(${x} ${y}) rotate(${rot})`} />);
+    const angle = tan + side * (38 + rnd() * 14) * DEG;
+    const len = (80 - t * 36) * (0.88 + rnd() * 0.24);
+    parts.push(leafD(base, angle, len, len * 0.29));
   }
+  parts.push(leafD(D, bezAngle(A, B, C, D, 1) - 4 * DEG, 46, 13));
   return (
-    <svg viewBox="0 0 520 260" className={className} style={style} aria-hidden="true" focusable="false" fill="currentColor">
-      <path d="M10 60 C 160 70, 300 120, 500 150" stroke="currentColor" strokeWidth="3" fill="none" />
-      {shapes}
+    <svg viewBox="0 -20 560 260" className={className} style={style} aria-hidden="true" focusable="false" fill="currentColor">
+      <path d={parts.join(" ")} />
     </svg>
   );
 }

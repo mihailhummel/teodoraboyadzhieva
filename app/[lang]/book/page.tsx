@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/ui/PageHero";
-import { Booking } from "@/components/booking/BookingSection";
+import { BookingBand } from "@/components/booking/BookingSection";
 import { Prices } from "@/components/sections/Prices";
 import { FaqList } from "@/components/sections/FaqList";
 import { faq, fillFaq } from "@/lib/content/faq";
@@ -47,11 +47,7 @@ export default async function BookPage({ params }: PageProps<"/[lang]/book">) {
           </span>
         </a>
       </PageHero>
-      <section id="booking" className="bg-paper-2 py-12 lg:py-14">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Booking locale={lang} settings={settings} />
-        </div>
-      </section>
+      <BookingBand locale={lang} settings={settings} heading={false} />
       <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
           <div data-reveal>

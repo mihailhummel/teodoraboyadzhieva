@@ -19,7 +19,6 @@ export function LoginForm() {
       )}
       <button type="submit" className={leafClass("dark", "md", "w-full justify-between")} disabled={pending}>
         <span>{pending ? "Вход" : "Влезте"}</span>
-        <span className="stem" aria-hidden="true" />
       </button>
     </form>
   );

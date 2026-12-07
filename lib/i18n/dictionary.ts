@@ -52,22 +52,6 @@ const bg = {
     areasTitle: "С какво се обръщат към мен",
     servicesEyebrow: "Формати на работа",
     servicesTitle: "Подкрепа, която пасва на вашата ситуация",
-    pathEyebrow: "Как започваме",
-    pathTitle: "Пътят е по-лесен, когато знаете първата крачка",
-    path: [
-      {
-        title: "Записване",
-        text: "Запазвате час онлайн или се обаждате. Ако не сте сигурни от какво имате нужда, просто опишете ситуацията си.",
-      },
-      {
-        title: "Първа среща",
-        text: "Запознаваме се, говорим за това, което ви води, и заедно определяме цел и формат на работа.",
-      },
-      {
-        title: "Съвместна работа",
-        text: "Работим в темпо, което е подходящо за вас. Промяната идва постепенно, стъпка по стъпка.",
-      },
-    ],
     bookingEyebrow: "Онлайн записване",
     bookingTitle: "Запазете час",
     bookingLead: "Изберете вид консултация, ден и час. Ще получите потвърждение по имейл, а часът ще бъде запазен веднага.",
@@ -203,10 +187,11 @@ const bg = {
     reason: "Причина за посещението",
     reasonPlaceholder: "Изберете причина",
     note: "Допълнителна информация (по желание)",
+    addNote: "Добавете бележка",
     notePlaceholder: "Нещо, което бихте искали да знам предварително",
-    firstVisit: "Това е първата ми консултация с Теодора Бояджиева",
+    firstVisit: "Това е първата ми консултация",
     consent:
-      "Давам изрично съгласие посочените данни, включително причината за посещението, да бъдат обработвани с цел записване на час, съгласно",
+      "Давам изрично съгласие данните ми и причината за посещението да се обработват за записване на час, съгласно",
     confirm: "Потвърдете часа",
     confirming: "Запазване",
     successTitle: "Часът е запазен",
@@ -304,22 +289,6 @@ const en: Dictionary = {
     areasTitle: "What people come to me with",
     servicesEyebrow: "Ways of working",
     servicesTitle: "Support that fits your situation",
-    pathEyebrow: "How we begin",
-    pathTitle: "The path is easier when you know the first step",
-    path: [
-      {
-        title: "Booking",
-        text: "Book online or give me a call. If you are not sure what you need, simply describe your situation.",
-      },
-      {
-        title: "First meeting",
-        text: "We get to know each other, talk about what brings you and agree on a goal and a way of working.",
-      },
-      {
-        title: "Working together",
-        text: "We move at a pace that is right for you. Change comes gradually, one step at a time.",
-      },
-    ],
     bookingEyebrow: "Online booking",
     bookingTitle: "Book a session",
     bookingLead: "Choose the type of session, a day and a time. You will receive a confirmation by email and your time is reserved straight away.",
@@ -455,10 +424,11 @@ const en: Dictionary = {
     reason: "Reason for your visit",
     reasonPlaceholder: "Choose a reason",
     note: "Anything else (optional)",
+    addNote: "Add a note",
     notePlaceholder: "Something you would like me to know in advance",
-    firstVisit: "This is my first session with Teodora Boyadzhieva",
+    firstVisit: "This is my first session",
     consent:
-      "I explicitly consent to the processing of these details, including the reason for my visit, for the purpose of booking, in line with the",
+      "I explicitly consent to my details and the reason for my visit being processed to book the session, in line with the",
     confirm: "Confirm booking",
     confirming: "Booking",
     successTitle: "Your session is booked",

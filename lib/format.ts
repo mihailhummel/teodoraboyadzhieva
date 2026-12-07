@@ -29,7 +29,8 @@ export function formatWindows(windows: TimeWindow[]): string {
 }
 
 /** Groups consecutive weekdays that share the same hours: "Пн, Пт 14:00-19:00". */
-export function scheduleRows(weekly: Record<Weekday, TimeWindow[]>, names: Record<Weekday, string>) {
+export function scheduleRows(weekly: Record<Weekday, TimeWindow[]>, names: Record<Weekday, string>, locale: Locale = "bg") {
+  const range = (a: string, b: string) => (locale === "bg" ? `${a} до ${b.toLowerCase()}` : `${a} to ${b}`);
   const order: Weekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   const groups: Array<{ days: Weekday[]; hours: string }> = [];
   for (const day of order) {
@@ -41,7 +42,7 @@ export function scheduleRows(weekly: Record<Weekday, TimeWindow[]>, names: Recor
     else groups.push({ days: [day], hours });
   }
   return groups.map((g) => ({
-    label: g.days.length > 2 ? `${names[g.days[0]]} - ${names[g.days[g.days.length - 1]]}` : g.days.map((d) => names[d]).join(", "),
+    label: g.days.length > 2 ? range(names[g.days[0]], names[g.days[g.days.length - 1]]) : g.days.map((d) => names[d]).join(", "),
     hours: g.hours,
     days: g.days,
   }));

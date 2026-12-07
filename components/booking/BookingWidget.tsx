@@ -54,6 +54,8 @@ export function BookingWidget(props: Props) {
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("pick");
+  const [mStep, setMStep] = useState<"type" | "time">("type");
+  const [showNote, setShowNote] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [form, setForm] = useState({ name: "", phone: "", email: "", reasonId: "", note: "", firstVisit: true, consent: false, website: "" });
@@ -148,8 +150,11 @@ export function BookingWidget(props: Props) {
   const scrollToTop = () => {
     const el = rootRef.current;
     if (!el) return;
+    // Land the panel just under the fixed header. On phones every step is aligned, so the whole step is in view.
     const top = el.getBoundingClientRect().top;
-    if (top < 0 || top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const offset = (document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0) + 8;
+    const phone = window.matchMedia("(max-width: 63.99rem)").matches;
+    if (top < offset - 2 || (phone && top > offset + 2)) window.scrollTo({ top: window.scrollY + top - offset });
   };
 
   const goDetails = () => {
@@ -242,6 +247,7 @@ export function BookingWidget(props: Props) {
     setStage("pick");
     setSlot(null);
     setForm((x) => ({ ...x, note: "", consent: false, reasonId: "" }));
+    setShowNote(false);
     setErrors({});
     setSubmitError(null);
   };
@@ -267,28 +273,33 @@ export function BookingWidget(props: Props) {
 
   if (!type) return <p className="text-ink-soft">{t.disabled}</p>;
 
+  const toStep = (next: "type" | "time") => {
+    setMStep(next);
+    requestAnimationFrame(scrollToTop);
+  };
+  const formatLabel = format === "office" ? `${t.office}, ${t.officeHint}` : `${t.online}, ${t.onlineHint}`;
+  const choiceClass = (checked: boolean) =>
+    `relative flex cursor-pointer rounded-[2px_18px_2px_18px] ring-1 ring-inset transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-moss-500 ${
+      checked ? "bg-forest-800 text-paper ring-forest-800" : "text-forest-900 ring-forest-900/15 hover:bg-sage-100/70 hover:ring-forest-900/30"
+    }`;
+
   return (
-    <div ref={rootRef} className="relative scroll-mt-28 overflow-hidden rounded-[4px_48px_4px_48px] bg-paper shadow-[0_40px_80px_-50px_rgba(28,67,38,0.55)] ring-1 ring-forest-900/10">
+    <div ref={rootRef} className="relative overflow-clip rounded-[4px_40px_4px_40px] bg-card text-ink shadow-[0_40px_80px_-40px_rgba(8,24,14,0.6)]">
       <p className="sr-only" aria-live="polite">
         {loading ? t.loading : notice ?? ""}
       </p>
 
       {stage === "pick" && (
-        <div className="grid lg:grid-cols-[0.95fr_1.25fr_0.9fr]">
+        <div className="grid lg:grid-cols-[1fr_1.2fr_0.85fr]">
           {/* Type and format */}
-          <div className="border-b border-forest-900/10 p-6 sm:p-8 lg:border-b-0 lg:border-r">
+          <div className={`p-5 sm:p-7 lg:border-r lg:border-forest-900/10 ${mStep === "type" ? "" : "max-lg:hidden"}`}>
             <fieldset>
-              <legend className="text-[0.95rem] font-semibold text-muted">{t.stepType}</legend>
-              <div className="mt-4 grid gap-2">
+              <legend className="text-[0.92rem] font-semibold text-muted">{t.stepType}</legend>
+              <div className="mt-3 grid gap-2">
                 {types.map((x) => {
                   const checked = x.id === typeId;
                   return (
-                    <label
-                      key={x.id}
-                      className={`relative flex cursor-pointer items-start gap-4 rounded-[2px_22px_2px_22px] px-4 py-3.5 transition-colors duration-300 ${
-                        checked ? "bg-sage-100" : "hover:bg-paper-2"
-                      }`}
-                    >
+                    <label key={x.id} className={`${choiceClass(checked)} items-center gap-3 px-4 py-3`}>
                       <input
                         type="radio"
                         name="bk-type"
@@ -298,22 +309,15 @@ export function BookingWidget(props: Props) {
                           setTypeId(x.id);
                           setSlot(null);
                         }}
-                        className="peer sr-only"
+                        className="sr-only"
                       />
-                      <span
-                        className={`mt-1.5 block h-3.5 w-3.5 shrink-0 rounded-[0_70%_0_70%] border transition-all duration-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-honey ${
-                          checked ? "rotate-0 border-forest-800 bg-forest-800" : "-rotate-12 border-forest-900/40"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="flex-1">
-                        <span className="block font-display text-[1.35rem] leading-tight text-forest-900">{x.name}</span>
-                        <span className="mt-1 block text-[0.92rem] text-muted">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[1rem] font-semibold leading-snug">{x.name}</span>
+                        <span className={`block text-[0.88rem] ${checked ? "text-sage-200" : "text-muted"}`}>
                           {x.durationMin} {minutesLabel}
-                          <span className="mx-2 inline-block h-px w-3 translate-y-[-3px] bg-current align-middle opacity-50" aria-hidden="true" />
-                          {x.priceLabel}
                         </span>
                       </span>
+                      <span className="shrink-0 text-[1rem] font-semibold tabular-nums">{x.priceLabel}</span>
                     </label>
                   );
                 })}
@@ -321,39 +325,46 @@ export function BookingWidget(props: Props) {
             </fieldset>
 
             {allowOffice && allowOnline && (
-              <fieldset className="mt-8">
-                <legend className="text-[0.95rem] font-semibold text-muted">{t.stepFormat}</legend>
-                <div className="mt-4 grid grid-cols-2 gap-6">
+              <fieldset className="mt-6">
+                <legend className="text-[0.92rem] font-semibold text-muted">{t.stepFormat}</legend>
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   {(["office", "online"] as const).map((v) => {
                     const checked = format === v;
                     return (
-                      <label key={v} className="group cursor-pointer">
-                        <input type="radio" name="bk-format" value={v} checked={checked} onChange={() => setFormat(v)} className="peer sr-only" />
-                        <span
-                          className={`block font-display text-[1.35rem] leading-tight transition-colors peer-focus-visible:underline ${
-                            checked ? "text-forest-900" : "text-forest-900/45 group-hover:text-forest-900/75"
-                          }`}
-                        >
-                          {v === "office" ? t.office : t.online}
+                      <label key={v} className={`${choiceClass(checked)} flex-col px-4 py-2.5`}>
+                        <input type="radio" name="bk-format" value={v} checked={checked} onChange={() => setFormat(v)} className="sr-only" />
+                        <span className="block text-[1rem] font-semibold leading-snug">{v === "office" ? t.office : t.online}</span>
+                        <span className={`block text-[0.85rem] ${checked ? "text-sage-200" : "text-muted"}`}>
+                          {v === "office" ? t.officeHint : t.onlineHint}
                         </span>
-                        <span className="mt-0.5 block text-[0.92rem] text-muted">{v === "office" ? t.officeHint : t.onlineHint}</span>
-                        <span
-                          className={`mt-3 block h-px origin-left bg-forest-800 transition-transform duration-500 ${checked ? "scale-x-100" : "scale-x-0"}`}
-                          aria-hidden="true"
-                        />
                       </label>
                     );
                   })}
                 </div>
               </fieldset>
             )}
+
+            <div className="mt-6 lg:hidden">
+              <button type="button" onClick={() => toStep("time")} className={leafClass("dark", "md", "w-full")}>
+                <span>{t.continue}</span>
+              </button>
+            </div>
           </div>
 
           {/* Calendar */}
-          <div className="border-b border-forest-900/10 p-6 sm:p-8 lg:border-b-0 lg:border-r">
+          <div className={`p-5 sm:p-7 lg:border-r lg:border-forest-900/10 ${mStep === "time" ? "" : "max-lg:hidden"}`}>
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-forest-900/10 pb-3 lg:hidden">
+              <p className="min-w-0 text-[0.9rem] leading-snug text-ink-soft">
+                <span className="block font-semibold text-forest-900">{type.name}</span>
+                {formatLabel}
+              </p>
+              <button type="button" onClick={() => toStep("type")} className="shrink-0 text-[0.9rem] font-semibold text-forest-700 underline decoration-1 underline-offset-4">
+                {t.change}
+              </button>
+            </div>
             <div className="flex items-center justify-between gap-4">
-              <p className="font-display text-[1.6rem] leading-none text-forest-900" aria-live="polite">
-                {monthLabel || " "}
+              <p className="font-display text-[1.4rem] leading-none text-forest-900" aria-live="polite">
+                {monthLabel || " "}
               </p>
               <div className="flex items-center gap-1">
                 <button
@@ -361,7 +372,7 @@ export function BookingWidget(props: Props) {
                   onClick={() => shiftMonth(-1)}
                   disabled={!canPrev}
                   aria-label={t.prevMonth}
-                  className="grid h-10 w-10 place-items-center text-forest-900 transition-opacity disabled:opacity-20"
+                  className="grid h-9 w-9 place-items-center text-forest-900 transition-opacity disabled:opacity-20"
                 >
                   <svg viewBox="0 0 20 12" className="h-3 w-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
                     <path d="M19 6H2M6.5 1.5 2 6l4.5 4.5" />
@@ -372,7 +383,7 @@ export function BookingWidget(props: Props) {
                   onClick={() => shiftMonth(1)}
                   disabled={!canNext}
                   aria-label={t.nextMonth}
-                  className="grid h-10 w-10 place-items-center text-forest-900 transition-opacity disabled:opacity-20"
+                  className="grid h-9 w-9 place-items-center text-forest-900 transition-opacity disabled:opacity-20"
                 >
                   <svg viewBox="0 0 20 12" className="h-3 w-5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
                     <path d="M1 6h17M13.5 1.5 18 6l-4.5 4.5" />
@@ -381,7 +392,7 @@ export function BookingWidget(props: Props) {
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-7 text-center text-[0.9rem] font-semibold text-muted" aria-hidden="true">
+            <div className="mt-4 grid grid-cols-7 text-center text-[0.85rem] font-semibold text-muted" aria-hidden="true">
               {t.weekdaysShort.map((w) => (
                 <span key={w} className="pb-2">
                   {w}
@@ -406,42 +417,42 @@ export function BookingWidget(props: Props) {
                     }}
                     aria-pressed={selected}
                     aria-label={capitalize(fmtDay(ymd, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
-                    className={`relative mx-auto grid aspect-square w-full max-w-[2.85rem] place-items-center text-[0.98rem] transition-all duration-300 ${
+                    className={`relative mx-auto grid h-10 w-full max-w-[2.75rem] place-items-center text-[0.98rem] transition-all duration-300 lg:h-auto lg:aspect-square ${
                       selected
-                        ? "rounded-[2px_16px_2px_16px] bg-forest-800 font-semibold text-paper"
+                        ? "rounded-[2px_14px_2px_14px] bg-forest-800 font-semibold text-paper"
                         : available
-                          ? "rounded-[2px_16px_2px_16px] font-semibold text-forest-900 hover:bg-sage-100"
+                          ? "rounded-[2px_14px_2px_14px] font-semibold text-forest-900 hover:bg-sage-100"
                           : "cursor-default text-forest-900/25"
                     }`}
                   >
                     {Number(ymd.slice(8))}
                     {available && !selected && (
-                      <span className="absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-moss-400" aria-hidden="true" />
+                      <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-moss-400" aria-hidden="true" />
                     )}
-                    {isToday && !selected && <span className="absolute inset-1 rounded-[2px_14px_2px_14px] ring-1 ring-forest-900/15" aria-hidden="true" />}
+                    {isToday && !selected && <span className="absolute inset-0.5 rounded-[2px_12px_2px_12px] ring-1 ring-forest-900/15" aria-hidden="true" />}
                   </button>
                 );
               })}
             </div>
-            {data && !monthHasSlots && !loading && <p className="mt-5 text-[0.9rem] text-muted">{t.noSlotsMonth}</p>}
-            {loadError && <p className="mt-5 text-[0.9rem] text-clay">{t.error}</p>}
+            {data && !monthHasSlots && !loading && <p className="mt-4 text-[0.92rem] text-muted">{t.noSlotsMonth}</p>}
+            {loadError && <p className="mt-4 text-[0.92rem] text-clay">{t.error}</p>}
           </div>
 
           {/* Times */}
-          <div className="flex flex-col p-6 sm:p-8">
-            <p className="text-[0.95rem] font-semibold text-muted">{t.chooseTime}</p>
-            <p className="mt-2 min-h-[1.75rem] font-display text-[1.35rem] leading-tight text-forest-900">
-              {day ? capitalize(fmtDay(day)) : " "}
+          <div className={`flex flex-col px-5 pb-5 sm:px-7 sm:pb-7 lg:p-7 ${mStep === "time" ? "" : "max-lg:hidden"}`}>
+            <p className="text-[0.92rem] font-semibold text-muted max-lg:hidden">{t.chooseTime}</p>
+            <p className="min-h-[1.5rem] text-[1rem] font-semibold leading-tight text-forest-900 lg:mt-2 lg:font-display lg:text-[1.3rem] lg:font-normal">
+              {day ? capitalize(fmtDay(day)) : " "}
             </p>
-            <div className="mt-5 flex-1">
+            <div className="mt-3 flex-1 lg:mt-5">
               {!data && (loading || !month) ? (
-                <div className="grid grid-cols-3 gap-2 lg:grid-cols-2" aria-hidden="true">
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <span key={i} className="h-11 animate-pulse rounded-[1px_14px_1px_14px] bg-paper-2" />
+                <div className="grid grid-cols-4 gap-2 lg:grid-cols-2" aria-hidden="true">
+                  {Array.from({ length: 4 }, (_, i) => (
+                    <span key={i} className="h-10 animate-pulse rounded-[1px_12px_1px_12px] bg-paper-2" />
                   ))}
                 </div>
               ) : slots.length ? (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+                <div className="grid grid-cols-4 gap-2 lg:grid-cols-2">
                   {slots.map((iso) => {
                     const selected = iso === slot;
                     return (
@@ -453,7 +464,7 @@ export function BookingWidget(props: Props) {
                           setNotice(null);
                         }}
                         aria-pressed={selected}
-                        className={`h-11 rounded-[1px_14px_1px_14px] text-[0.95rem] font-semibold tabular-nums transition-all duration-300 ${
+                        className={`h-10 rounded-[1px_12px_1px_12px] text-[0.95rem] font-semibold tabular-nums transition-all duration-300 lg:h-11 ${
                           selected
                             ? "bg-forest-800 text-paper"
                             : "text-forest-900 ring-1 ring-inset ring-forest-900/20 hover:bg-sage-100 hover:ring-moss-400"
@@ -468,30 +479,29 @@ export function BookingWidget(props: Props) {
                 data && <p className="text-[0.92rem] leading-relaxed text-muted">{day ? t.noSlots : t.noSlotsMonth}</p>
               )}
             </div>
-            {notice && <p className="mt-5 text-[0.9rem] text-clay">{notice}</p>}
-            <p className="mt-6 text-[0.92rem] text-muted">{t.timezoneNote}</p>
+            {notice && <p className="mt-4 text-[0.92rem] text-clay">{notice}</p>}
+            <p className="mt-6 text-[0.88rem] text-muted max-lg:hidden">{t.timezoneNote}</p>
           </div>
         </div>
       )}
 
       {stage === "pick" && (
         <div
-          className={`grid transition-[grid-template-rows] duration-500 ease-out ${slot ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+          className={`grid transition-[grid-template-rows] duration-500 ease-out ${slot ? "grid-rows-[1fr]" : "grid-rows-[0fr]"} ${mStep === "time" ? "" : "max-lg:hidden"}`}
           aria-hidden={!slot}
         >
           <div className="overflow-hidden">
-            <div className="flex flex-col gap-5 border-t border-forest-900/10 bg-sage-100/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-              <p className="text-[0.95rem] text-ink-soft">
-                <span className="mr-3 text-[0.95rem] font-semibold text-muted">{t.selected}</span>
+            <div className="flex items-center justify-between gap-4 border-t border-forest-900/10 bg-sage-100/70 px-5 py-3.5 sm:px-7">
+              <p className="min-w-0 leading-tight">
+                <span className="block text-[0.85rem] font-semibold text-muted">{t.selected}</span>
                 {slot && day && (
-                  <span className="font-display text-[1.35rem] text-forest-900">
-                    {capitalize(fmtDay(day))}, {fmtTime(slot)}
+                  <span className="font-display text-[1.15rem] text-forest-900 lg:text-[1.3rem]">
+                    {capitalize(fmtDay(day, { weekday: "short", day: "numeric", month: "long" }))}, {fmtTime(slot)}
                   </span>
                 )}
               </p>
-              <button type="button" onClick={goDetails} className={leafClass("dark")} tabIndex={slot ? 0 : -1}>
+              <button type="button" onClick={goDetails} className={leafClass("dark", "sm", "shrink-0")} tabIndex={slot ? 0 : -1}>
                 <span>{t.continue}</span>
-                <span className="stem" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -500,13 +510,13 @@ export function BookingWidget(props: Props) {
 
       {stage === "details" && slot && (
         <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-          <aside className="border-b border-forest-900/10 bg-forest-900 p-6 text-paper sm:p-8 lg:border-b-0">
-            <p className="text-[0.95rem] font-semibold text-sage-300">{t.summary}</p>
-            <dl className="mt-5 space-y-5">
+          <aside className="bg-sage-100/50 p-7 max-lg:hidden lg:border-r lg:border-forest-900/10">
+            <p className="text-[0.92rem] font-semibold text-muted">{t.summary}</p>
+            <dl className="mt-5 space-y-4">
               {summaryRows.map((r) => (
                 <div key={r.label}>
-                  <dt className="text-[0.92rem] text-sage-300">{r.label}</dt>
-                  <dd className="mt-1 font-display text-[1.35rem] leading-snug">{r.value}</dd>
+                  <dt className="text-[0.9rem] text-muted">{r.label}</dt>
+                  <dd className="mt-0.5 font-display text-[1.25rem] leading-snug text-forest-900">{r.value}</dd>
                 </div>
               ))}
             </dl>
@@ -516,16 +526,32 @@ export function BookingWidget(props: Props) {
                 setStage("pick");
                 setSubmitError(null);
               }}
-              className="vine-link mt-8 text-[0.95rem] text-honey-soft"
+              className="vine-link mt-7 text-[0.95rem] text-forest-700"
             >
               {t.change}
             </button>
           </aside>
 
-          <form onSubmit={onSubmit} noValidate className="p-6 sm:p-8 lg:p-10">
-            <p className="text-[0.95rem] font-semibold text-muted">{t.stepDetails}</p>
-            <div className="mt-6 grid gap-7 sm:grid-cols-2">
-              <div className="field sm:col-span-2">
+          <form onSubmit={onSubmit} noValidate className="px-4 py-4 sm:p-7 lg:p-9">
+            <div className="mb-3 flex items-center justify-between gap-3 border-b border-forest-900/10 pb-2.5 lg:hidden">
+              <p className="min-w-0 text-[0.9rem] leading-snug text-ink-soft">
+                <span className="block font-semibold text-forest-900">{type.name}</span>
+                {day && capitalize(fmtDay(day, { weekday: "short", day: "numeric", month: "long" }))}, {fmtTime(slot)}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setStage("pick");
+                  setSubmitError(null);
+                }}
+                className="shrink-0 text-[0.9rem] font-semibold text-forest-700 underline decoration-1 underline-offset-4"
+              >
+                {t.change}
+              </button>
+            </div>
+            <p className="text-[0.92rem] font-semibold text-muted max-lg:hidden">{t.stepDetails}</p>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-7 lg:mt-5 lg:gap-y-6">
+              <div className="field col-span-2">
                 <label htmlFor="bk-name">{f.name}</label>
                 <input
                   id="bk-name"
@@ -573,7 +599,7 @@ export function BookingWidget(props: Props) {
                 />
                 {errors.email && <p id="bk-email-err" className="field-error">{errors.email}</p>}
               </div>
-              <div className="field sm:col-span-2">
+              <div className="field col-span-2">
                 <label htmlFor="bk-reasonId">{t.reason}</label>
                 <select
                   id="bk-reasonId"
@@ -595,28 +621,45 @@ export function BookingWidget(props: Props) {
                 </select>
                 {errors.reasonId && <p id="bk-reason-err" className="field-error">{errors.reasonId}</p>}
               </div>
-              <div className="field sm:col-span-2">
-                <label htmlFor="bk-note">{t.note}</label>
-                <textarea
-                  id="bk-note"
-                  className="input"
-                  rows={3}
-                  placeholder={t.notePlaceholder}
-                  value={form.note}
-                  onChange={(e) => setForm({ ...form, note: e.target.value })}
-                  maxLength={1500}
-                />
+              <div className="field col-span-2">
+                {showNote ? (
+                  <>
+                    <label htmlFor="bk-note">{t.note}</label>
+                    <textarea
+                      id="bk-note"
+                      className="input"
+                      rows={2}
+                      placeholder={t.notePlaceholder}
+                      value={form.note}
+                      onChange={(e) => setForm({ ...form, note: e.target.value })}
+                      maxLength={1500}
+                      autoFocus
+                    />
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowNote(true)}
+                    className="flex items-center gap-2.5 py-1 text-left text-[0.95rem] font-semibold text-forest-700 hover:text-moss-500"
+                  >
+                    <span className="relative h-3 w-3 shrink-0" aria-hidden="true">
+                      <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />
+                      <span className="absolute left-1/2 top-0 h-3 w-px bg-current" />
+                    </span>
+                    {t.addNote}
+                  </button>
+                )}
               </div>
               {/* Honeypot for bots */}
               <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
                 <label htmlFor="bk-website">Website</label>
                 <input id="bk-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
               </div>
-              <label className="check sm:col-span-2">
+              <label className="check col-span-2">
                 <input type="checkbox" checked={form.firstVisit} onChange={(e) => setForm({ ...form, firstVisit: e.target.checked })} />
                 <span>{t.firstVisit}</span>
               </label>
-              <div className="sm:col-span-2">
+              <div className="col-span-2">
                 <label className="check">
                   <input
                     id="bk-consent"
@@ -643,10 +686,9 @@ export function BookingWidget(props: Props) {
                 {submitError}
               </p>
             )}
-            <div className="mt-9">
-              <button type="submit" className={leafClass("dark")} disabled={submitting}>
+            <div className="mt-4 lg:mt-8">
+              <button type="submit" className={leafClass("dark", "md", "max-sm:w-full")} disabled={submitting}>
                 <span>{submitting ? t.confirming : t.confirm}</span>
-                <span className="stem" aria-hidden="true" />
               </button>
             </div>
           </form>

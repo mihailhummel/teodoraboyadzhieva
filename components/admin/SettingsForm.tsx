@@ -289,7 +289,6 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <div className="sticky bottom-0 -mx-5 flex flex-wrap items-center gap-6 border-t border-forest-900/10 bg-paper-2/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
         <button type="submit" className={leafClass("dark")} disabled={pending}>
           <span>{pending ? "Запазване" : "Запазете промените"}</span>
-          <span className="stem" aria-hidden="true" />
         </button>
         {state?.error && (
           <p className="field-error" role="alert">

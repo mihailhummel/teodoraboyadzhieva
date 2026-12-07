@@ -35,10 +35,10 @@ export function SocialLinks({ settings, className = "" }: { settings: Settings; 
 export function Footer({ locale, settings, year }: { locale: Locale; settings: Settings; year: number }) {
   const t = getDictionary(locale);
   const c = settings.contact;
-  const rows = scheduleRows(settings.booking.weekly, t.weekdays).filter((r) => r.hours);
+  const rows = scheduleRows(settings.booking.weekly, t.weekdays, locale).filter((r) => r.hours);
   return (
-    <footer className="on-dark grain relative isolate overflow-hidden bg-forest-900 text-sage-100">
-      <Branch className="pointer-events-none absolute -right-24 -top-10 -z-10 w-[38rem] max-w-none rotate-[8deg] text-forest-700/70" />
+    <footer className="on-dark grain relative isolate overflow-hidden bg-night text-sage-100">
+      <Branch className="pointer-events-none absolute -right-24 -top-10 -z-10 w-[38rem] max-w-none rotate-[8deg] text-forest-800/80" />
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
         <div className="grid gap-12 border-b border-sage-300/15 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>

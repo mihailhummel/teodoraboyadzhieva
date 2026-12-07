@@ -7,7 +7,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { LeafAnchor } from "@/components/ui/LeafButton";
 import { Fern } from "@/components/ui/botanicals";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Booking } from "@/components/booking/BookingSection";
+import { BookingBand } from "@/components/booking/BookingSection";
 import { getService, services } from "@/lib/content/services";
 import { href, isLocale, serviceHref, serviceIdFromSlug, serviceSlugs, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
@@ -119,19 +119,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         </div>
       </section>
 
-      <section id="booking" className="scroll-mt-16 bg-paper-2 py-14 lg:py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <h2 className="display-lg text-forest-900" data-reveal>
-            {t.home.bookingTitle}
-          </h2>
-          <p className="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(100)}>
-            {t.home.bookingLead}
-          </p>
-          <div className="mt-8" data-reveal="fade">
-            <Booking locale={lang} settings={settings} initialType={bookable} />
-          </div>
-        </div>
-      </section>
+      <BookingBand locale={lang} settings={settings} initialType={bookable} />
 
       <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">

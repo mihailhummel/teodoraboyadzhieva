@@ -25,7 +25,6 @@ export function LeafLink({
   return (
     <Link {...props} className={leafClass(variant, size, className)}>
       <span>{children}</span>
-      <span className="stem" aria-hidden="true" />
     </Link>
   );
 }
@@ -40,7 +39,6 @@ export function LeafAnchor({
   return (
     <a {...props} className={leafClass(variant, size, className)}>
       <span>{children}</span>
-      <span className="stem" aria-hidden="true" />
     </a>
   );
 }

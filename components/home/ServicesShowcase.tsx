@@ -2,16 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export type ShowcaseItem = { id: string; href: string; title: string; text: string; image: string; imageAlt: string };
 
 /**
- * Desktop: an editorial list whose hovered row opens its summary and swaps the photo beside it.
+ * Desktop: an editorial list; clicking a row opens its summary and swaps the photo beside it.
  * Mobile: a horizontal, swipeable strip of cards.
  */
 export function ServicesShowcase({ items, moreLabel }: { items: ShowcaseItem[]; moreLabel: string }) {
-  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(0);
+  const [shown, setShown] = useState(0);
+  const base = useId();
 
   return (
     <>
@@ -22,50 +24,68 @@ export function ServicesShowcase({ items, moreLabel }: { items: ShowcaseItem[]; 
             <Image
               key={item.id}
               src={item.image}
-              alt={i === active ? item.imageAlt : ""}
+              alt={i === shown ? item.imageAlt : ""}
               fill
               sizes="(min-width: 1280px) 520px, 40vw"
               quality={75}
               className={`object-cover transition-[opacity,transform] duration-[900ms] ease-out ${
-                i === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
+                i === shown ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
               }`}
             />
           ))}
         </div>
         <ul className="border-t border-forest-900/15">
           {items.map((item, i) => {
-            const on = i === active;
+            const on = i === open;
+            const panelId = `${base}-svc-${i}`;
             return (
               <li key={item.id} className="border-b border-forest-900/15">
-                <Link
-                  href={item.href}
-                  className="group flex items-start gap-5 py-2.5"
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                >
-                  <span
-                    className={`mt-[0.95rem] block h-px shrink-0 bg-moss-500 transition-all duration-500 ${on ? "w-10" : "w-4 group-hover:w-7"}`}
-                    aria-hidden="true"
-                  />
-                  <span className="flex-1">
+                <h3>
+                  <button
+                    type="button"
+                    className="group flex w-full items-center gap-5 py-3 text-left"
+                    aria-expanded={on}
+                    aria-controls={panelId}
+                    onClick={() => {
+                      setOpen(on ? -1 : i);
+                      setShown(i);
+                    }}
+                  >
                     <span
-                      className={`block font-display text-[1.5rem] leading-tight transition-colors duration-300 ${
-                        on ? "text-forest-900" : "text-forest-900/70"
+                      className={`block h-px shrink-0 bg-moss-500 transition-all duration-500 ${on ? "w-10" : "w-4 group-hover:w-7"}`}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`flex-1 font-display text-[1.5rem] leading-tight transition-colors duration-300 ${
+                        on ? "text-forest-900" : "text-forest-900/75 group-hover:text-forest-900"
                       }`}
                     >
                       {item.title}
                     </span>
-                    <span
-                      className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
-                        on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                      }`}
-                    >
-                      <span className="overflow-hidden">
-                        <span className="block max-w-xl pb-1 pt-1.5 text-[1.02rem] leading-relaxed text-ink-soft">{item.text}</span>
-                      </span>
+                    <span className="relative h-4 w-4 shrink-0" aria-hidden="true">
+                      <span className="absolute left-0 top-1/2 h-px w-4 bg-forest-900/60" />
+                      <span
+                        className={`absolute left-1/2 top-0 h-4 w-px bg-forest-900/60 transition-transform duration-500 ${on ? "scale-y-0" : ""}`}
+                      />
                     </span>
-                  </span>
-                </Link>
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  role="region"
+                  className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
+                    on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pb-5 pl-[3.75rem] pr-8">
+                      <p className="max-w-xl text-[1.05rem] leading-relaxed text-ink-soft">{item.text}</p>
+                      <Link href={item.href} className="vine-link mt-3 text-[0.95rem] text-forest-700" tabIndex={on ? 0 : -1}>
+                        {moreLabel}
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </li>
             );
           })}

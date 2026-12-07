@@ -23,7 +23,6 @@ export function Areas({ items }: { items: AreaItem[] }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? -1 : i)}
-                onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setOpen(i)}
               >
                 <span
                   className={`h-px shrink-0 bg-moss-500 transition-all duration-500 ${isOpen ? "w-10" : "w-4 group-hover:w-7"}`}

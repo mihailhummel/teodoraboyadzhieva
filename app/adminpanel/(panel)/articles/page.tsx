@@ -23,7 +23,6 @@ export default async function ArticlesAdmin() {
         action={
           <Link href="/adminpanel/articles/new" className={leafClass("dark", "sm")}>
             <span>Нова статия</span>
-            <span className="stem" aria-hidden="true" />
           </Link>
         }
       />

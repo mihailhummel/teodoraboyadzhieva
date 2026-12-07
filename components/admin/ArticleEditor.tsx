@@ -227,7 +227,6 @@ export function ArticleEditor({ article, today }: { article?: Article; today: st
           )}
           <button type="submit" className={leafClass("dark", "md", "w-full justify-between")} disabled={pending || uploading}>
             <span>{pending ? "Запазване" : "Запазете"}</span>
-            <span className="stem" aria-hidden="true" />
           </button>
         </div>
       </aside>

@@ -5,14 +5,13 @@ import { Intro } from "@/components/home/Intro";
 import { ScrollText } from "@/components/home/ScrollText";
 import { Areas, type AreaItem } from "@/components/home/Areas";
 import { ServicesShowcase } from "@/components/home/ServicesShowcase";
-import { PathJourney } from "@/components/home/PathJourney";
-import { Booking } from "@/components/booking/BookingSection";
+import { BookingBand } from "@/components/booking/BookingSection";
 import { Prices } from "@/components/sections/Prices";
 import { ArticleCard } from "@/components/sections/ArticleCard";
 import { FaqList } from "@/components/sections/FaqList";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { VineLink } from "@/components/ui/LeafButton";
-import { Branch, Fern } from "@/components/ui/botanicals";
+import { Branch } from "@/components/ui/botanicals";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { faq, fillFaq } from "@/lib/content/faq";
 import { services } from "@/lib/content/services";
@@ -21,7 +20,6 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { getPublishedArticles } from "@/lib/store/articles";
 import { getSettings } from "@/lib/store/settings";
 import { buildMetadata, pageAlternates, personJsonLd } from "@/lib/seo";
-import { formatPhone, telHref } from "@/lib/format";
 import { delay } from "@/lib/style";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -124,40 +122,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      {/* First steps */}
-      <section className="on-dark grain relative isolate overflow-hidden bg-forest-800 py-16 text-paper lg:py-24">
-        <div className="absolute -left-[10%] bottom-[-30%] -z-10 h-[60vh] w-[60vh] animate-drift-slow rounded-full bg-[radial-gradient(circle,rgba(107,156,87,0.35),transparent_65%)] blur-2xl" />
-        <Fern className="pointer-events-none absolute -right-10 top-10 -z-10 h-[90%] w-auto text-sage-300/15" seed={3} />
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHead title={t.home.pathTitle} dark />
-          <div className="mt-12 md:mt-14">
-            <PathJourney steps={t.home.path} />
-          </div>
-        </div>
-      </section>
-
-      {/* Booking */}
-      <section id="booking" className="relative scroll-mt-16 bg-paper-2 py-14 lg:py-12">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <SectionHead title={t.home.bookingTitle} />
-              <p className="mt-3 max-w-3xl text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(120)}>
-                {t.home.bookingLead}
-              </p>
-            </div>
-            <a href={telHref(settings.contact.phone)} className="group" data-reveal style={delay(200)}>
-              <span className="block text-[0.95rem] text-muted">{t.common.callUs}</span>
-              <span className="mt-1 block font-display text-[1.8rem] leading-none text-forest-900 transition-colors group-hover:text-moss-500">
-                {formatPhone(settings.contact.phone, locale)}
-              </span>
-            </a>
-          </div>
-          <div className="mt-6" data-reveal="fade" style={delay(120)}>
-            <Booking locale={locale} settings={settings} />
-          </div>
-        </div>
-      </section>
+      <BookingBand locale={locale} settings={settings} />
 
       {/* Prices */}
       <section className="bg-paper py-16 lg:py-20">
