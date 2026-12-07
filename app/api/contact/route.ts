@@ -1,0 +1,82 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { readSettings } from "@/lib/store/settings";
+import { addMessage } from "@/lib/store/records";
+import { newId, storageErrorMessage } from "@/lib/store/json";
+import { sendEmail } from "@/lib/email/send";
+import { contactAutoReply, contactDoctorEmail } from "@/lib/email/templates";
+import { formatPhone } from "@/lib/format";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { plainText } from "@/lib/sanitize";
+
+const schema = z.object({
+  name: z.string().trim().min(3).max(120),
+  email: z.email().max(160),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => !v || (/^[+\d\s()-]+$/.test(v) && v.replace(/\D/g, "").length >= 8))
+    .optional()
+    .default(""),
+  message: z.string().trim().min(10).max(4000),
+  consent: z.literal(true),
+  website: z.string().optional().default(""),
+  locale: z.enum(["bg", "en"]).default("bg"),
+});
+
+export async function POST(request: NextRequest) {
+  if (!rateLimit(`contact:${clientIp(request.headers)}`, 5, 10 * 60_000)) {
+    return NextResponse.json({ error: "rate-limited" }, { status: 429 });
+  }
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+    return NextResponse.json({ error: "invalid", fields }, { status: 400 });
+  }
+  const input = parsed.data;
+  if (input.website) return NextResponse.json({ ok: true });
+
+  const settings = await readSettings();
+  const name = plainText(input.name, 120);
+  const message = plainText(input.message, 4000);
+
+  let stored = true;
+  try {
+    await addMessage({
+      id: newId("msg_"),
+      createdAt: new Date().toISOString(),
+      name,
+      email: input.email,
+      phone: input.phone,
+      message,
+      locale: input.locale,
+      read: false,
+    });
+  } catch (error) {
+    // Email delivery still matters more than the archive copy.
+    stored = false;
+    console.error("[contact] could not store message", storageErrorMessage(error));
+  }
+
+  const toDoctor = contactDoctorEmail({ name, email: input.email, phone: input.phone, message, locale: input.locale });
+  const doctorResult = await sendEmail({
+    to: settings.contact.notifyEmail || settings.contact.email,
+    subject: toDoctor.subject,
+    html: toDoctor.html,
+    text: toDoctor.text,
+    replyTo: input.email,
+  });
+  if (!doctorResult.ok && !stored) {
+    return NextResponse.json({ error: "server" }, { status: 500 });
+  }
+
+  const reply = contactAutoReply(input.locale, {
+    name,
+    practicePhone: formatPhone(settings.contact.phone, input.locale),
+    practiceEmail: settings.contact.email,
+  });
+  await sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.email });
+
+  return NextResponse.json({ ok: true });
+}

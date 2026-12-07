@@ -1,0 +1,59 @@
+import "server-only";
+
+export type EmailAttachment = { filename: string; content: string; contentType?: string };
+
+export type EmailMessage = {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+};
+
+export function isEmailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+
+/**
+ * Sends an email through the Resend HTTP API.
+ * Without RESEND_API_KEY / EMAIL_FROM the message is only logged, so the site works in development.
+ */
+export async function sendEmail(message: EmailMessage): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!key || !from) {
+    console.info(`[email:skipped] to=${String(message.to)} subject="${message.subject}" (RESEND_API_KEY or EMAIL_FROM not set)`);
+    return { ok: true, skipped: true };
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: Array.isArray(message.to) ? message.to : [message.to],
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+        reply_to: message.replyTo,
+        attachments: message.attachments?.map((a) => ({
+          filename: a.filename,
+          content: Buffer.from(a.content, "utf8").toString("base64"),
+          content_type: a.contentType,
+        })),
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      const error = await res.text();
+      console.error(`[email:error] ${res.status} ${error}`);
+      return { ok: false, error };
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("[email:error]", error);
+    return { ok: false, error: String(error) };
+  }
+}
