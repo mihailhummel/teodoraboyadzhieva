@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Brygada_1918, Onest } from "next/font/google";
 import { Suspense } from "react";
 import "../globals.css";
 
-const display = Cormorant_Garamond({ subsets: ["latin", "cyrillic"], weight: ["500", "600"], variable: "--font-cormorant", display: "swap" });
-const sans = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manrope", display: "swap" });
+const display = Brygada_1918({ subsets: ["latin", "cyrillic"], weight: ["500", "600"], variable: "--font-brygada", display: "swap" });
+const sans = Onest({ subsets: ["latin", "cyrillic"], variable: "--font-onest", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Админ панел", template: "%s | Админ панел" },
   robots: { index: false, follow: false, nocache: true },
 };
 
-export const viewport: Viewport = { themeColor: "#122318" };
+export const viewport: Viewport = { themeColor: "#1c4326" };
 
 export default function AdminRootLayout({ children }: LayoutProps<"/adminpanel">) {
   return (

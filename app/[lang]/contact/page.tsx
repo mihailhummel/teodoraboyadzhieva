@@ -44,51 +44,37 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
   return (
     <>
-      <PageHero eyebrow={t.contact.eyebrow} title={t.contact.title} lead={t.contact.lead} crumbs={crumbs} compact />
+      <PageHero title={t.contact.title} lead={t.contact.lead} crumbs={crumbs} compact />
 
-      <section className="bg-paper py-20 md:py-28">
-        <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-          <div className="space-y-12">
+      <section className="bg-paper py-14 lg:py-16">
+        <div className="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+          <div className="space-y-8">
             <div data-reveal>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">{t.contact.phone}</p>
-              <a href={telHref(c.phone)} className="mt-2 block font-display text-[2.6rem] leading-none text-forest-900 transition-colors hover:text-moss-500 md:text-[3.2rem]">
+              <p className="text-[0.95rem] font-semibold text-muted">{t.contact.phone}</p>
+              <a href={telHref(c.phone)} className="mt-1.5 block font-display text-[2.3rem] leading-none text-forest-900 transition-colors hover:text-moss-500 md:text-[2.7rem]">
                 {formatPhone(c.phone, lang)}
               </a>
             </div>
             <div data-reveal style={delay(80)}>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">{t.contact.email}</p>
-              <a href={`mailto:${c.email}`} className="mt-2 block break-all font-display text-[1.6rem] leading-tight text-forest-900 transition-colors hover:text-moss-500 md:text-[1.9rem]">
+              <p className="text-[0.95rem] font-semibold text-muted">{t.contact.email}</p>
+              <a href={`mailto:${c.email}`} className="mt-1.5 block break-all font-display text-[1.45rem] leading-tight text-forest-900 transition-colors hover:text-moss-500 md:text-[1.6rem]">
                 {c.email}
               </a>
             </div>
             <div data-reveal style={delay(140)}>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">{t.contact.address}</p>
-              <address className="mt-2 font-display text-[1.6rem] not-italic leading-snug text-forest-900 md:text-[1.9rem]">
-                {c.street[lang]}
-                <br />
-                {c.office[lang]}
+              <p className="text-[0.95rem] font-semibold text-muted">{t.contact.address}</p>
+              <address className="mt-1.5 font-display text-[1.45rem] not-italic leading-snug text-forest-900 md:text-[1.6rem]">
+                {c.street[lang]}, {c.office[lang]}
                 <br />
                 {c.postalCode} {c.city[lang]}
               </address>
-              <a href={directions} target="_blank" rel="noopener noreferrer" className="vine-link mt-4 text-sm text-forest-700">
+              <a href={directions} target="_blank" rel="noopener noreferrer" className="vine-link mt-3 text-[0.95rem] text-forest-700">
                 {t.contact.directions}
               </a>
             </div>
-            <div data-reveal style={delay(200)}>
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">{t.contact.hours}</p>
-              <dl className="mt-4 divide-y divide-forest-900/10 border-y border-forest-900/10">
-                {rows.map((r) => (
-                  <div key={r.label} className="flex justify-between gap-6 py-3 text-[0.98rem]">
-                    <dt className="text-ink-soft">{r.label}</dt>
-                    <dd className={r.hours ? "font-semibold tabular-nums text-forest-900" : "text-muted"}>{r.hours || t.contact.closed}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-[0.82rem] text-muted">{t.booking.timezoneNote}</p>
-            </div>
             {hasSocial && (
-              <div data-reveal style={delay(240)}>
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted">{t.contact.social}</p>
+              <div data-reveal style={delay(200)}>
+                <p className="text-[0.95rem] font-semibold text-muted">{t.contact.social}</p>
                 <div className="mt-3 text-forest-900">
                   <SocialLinks settings={settings} />
                 </div>
@@ -96,10 +82,10 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             )}
           </div>
 
-          <div className="lg:pt-2" data-reveal style={delay(120)}>
-            <div className="rounded-[4px_48px_4px_48px] bg-paper-2 p-6 sm:p-10">
+          <div data-reveal style={delay(120)}>
+            <div className="rounded-[4px_48px_4px_48px] bg-paper-2 p-6 sm:p-8">
               <h2 className="display-md text-forest-900">{t.contact.formTitle}</h2>
-              <div className="mt-8">
+              <div className="mt-6">
                 <ContactForm locale={lang} f={t.form} privacyHref={href(lang, "privacy")} />
               </div>
             </div>
@@ -107,8 +93,24 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         </div>
       </section>
 
-      <section aria-label={t.contact.mapTitle} className="relative h-[60vh] min-h-[24rem] border-t border-forest-900/10 bg-paper-2">
-        <OfficeMap lat={c.lat} lng={c.lng} label={`${c.street[lang]}, ${c.office[lang]}`} title={t.contact.mapTitle} />
+      <section aria-label={t.contact.mapTitle} className="bg-paper-2 py-14 lg:py-16">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+          <div data-reveal>
+            <h2 className="display-md text-forest-900">{t.contact.hours}</h2>
+            <dl className="mt-6 divide-y divide-forest-900/10 border-y border-forest-900/10">
+              {rows.map((r) => (
+                <div key={r.label} className="flex justify-between gap-6 py-2.5 text-[1rem]">
+                  <dt className="text-ink-soft">{r.label}</dt>
+                  <dd className={r.hours ? "font-semibold tabular-nums text-forest-900" : "text-muted"}>{r.hours || t.contact.closed}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[0.92rem] text-muted">{t.booking.timezoneNote}</p>
+          </div>
+          <div className="relative h-[min(58svh,30rem)] min-h-[22rem] overflow-hidden rounded-[4px_48px_4px_48px] ring-1 ring-forest-900/10" data-reveal="fade">
+            <OfficeMap lat={c.lat} lng={c.lng} label={`${c.street[lang]}, ${c.office[lang]}`} title={t.contact.mapTitle} />
+          </div>
+        </div>
       </section>
     </>
   );

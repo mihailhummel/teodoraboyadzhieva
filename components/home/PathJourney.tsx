@@ -42,7 +42,7 @@ export function PathJourney({ steps }: { steps: Array<{ title: string; text: str
     <div ref={ref} className="relative" style={{ "--p": 0 } as CSSProperties}>
       {/* Desktop trail: a winding path through the three markers, drawn by scroll */}
       <svg viewBox="0 0 1200 64" className="absolute left-0 top-0 hidden h-16 w-full md:block" preserveAspectRatio="none" aria-hidden="true">
-        <path d={TRAIL} fill="none" stroke="rgba(180,195,166,0.22)" strokeWidth="1.5" strokeDasharray="2 8" />
+        <path d={TRAIL} fill="none" stroke="rgba(182,205,163,0.28)" strokeWidth="1.5" strokeDasharray="2 8" />
         <path
           d={TRAIL}
           fill="none"
@@ -62,7 +62,7 @@ export function PathJourney({ steps }: { steps: Array<{ title: string; text: str
           return (
             <li
               key={step.title}
-              className="relative pl-10 transition-all duration-700 md:pl-0 md:pt-24"
+              className="relative pl-10 transition-all duration-700 md:pl-0 md:pt-20"
               style={{
                 ["--mt" as string]: MARKER_TOP[i] ?? "0rem",
                 opacity: `clamp(0.25, calc((var(--p) - ${threshold - 0.25}) * 4), 1)`,
@@ -70,11 +70,11 @@ export function PathJourney({ steps }: { steps: Array<{ title: string; text: str
               }}
             >
               <span
-                className="absolute left-0 top-1.5 block h-[1.15rem] w-[1.15rem] rounded-[0_70%_0_70%] border border-honey bg-forest-900 md:top-[var(--mt)]"
+                className="absolute left-0 top-1.5 block h-[1.15rem] w-[1.15rem] rounded-[0_70%_0_70%] border border-honey bg-forest-800 md:top-[var(--mt)]"
                 aria-hidden="true"
               />
-              <h3 className="font-display text-[1.9rem] leading-tight text-paper">{step.title}</h3>
-              <p className="mt-3 max-w-sm text-[1rem] leading-relaxed text-sage-200">{step.text}</p>
+              <h3 className="font-display text-[1.65rem] leading-tight text-paper">{step.title}</h3>
+              <p className="mt-3 max-w-sm text-[1.05rem] leading-relaxed text-sage-100">{step.text}</p>
             </li>
           );
         })}

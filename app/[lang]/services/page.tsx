@@ -61,41 +61,37 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
 
   return (
     <>
-      <PageHero eyebrow={t.services.eyebrow} title={t.services.title} lead={t.services.lead} crumbs={crumbs}>
-        <LeafLink href={href(lang, "book")} variant="light">
+      <PageHero title={t.services.title} lead={t.services.lead} crumbs={crumbs}>
+        <LeafLink href={href(lang, "book")}>
           {t.services.pageCta}
         </LeafLink>
       </PageHero>
 
-      <section className="bg-paper py-20 md:py-28">
-        <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-16 px-5 sm:px-8 md:grid-cols-2">
+      <section className="bg-paper py-14 lg:py-16">
+        <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
           {services.map((s, i) => {
             const p = priceOf(s.priceId);
             return (
-              <article key={s.id} className="group" data-reveal style={delay((i % 2) * 120)}>
+              <article key={s.id} className="group" data-reveal style={delay((i % 4) * 90)}>
                 <Link href={serviceHref(lang, s.id)} className="block">
-                  <div className={`relative aspect-[3/2] overflow-hidden bg-paper-3 ${i % 2 ? "leaf-shape" : "rounded-[72px_4px_72px_4px]"}`}>
+                  <div className={`relative aspect-[3/2] overflow-hidden bg-paper-3 ${i % 2 ? "leaf-shape-sm" : "rounded-[44px_4px_44px_4px]"}`}>
                     <Image
                       src={s.image}
                       alt={s.imageAlt[lang]}
                       fill
-                      sizes="(min-width: 768px) 45vw, 100vw"
+                      sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw"
                       quality={75}
                       className="object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.05]"
                     />
                   </div>
-                  <div className="mt-6 flex items-baseline justify-between gap-6">
-                    <h2 className="font-display text-[1.9rem] leading-tight text-forest-900 transition-colors group-hover:text-moss-500 md:text-[2.2rem]">
-                      {s.title[lang]}
-                    </h2>
-                    {p && (
-                      <p className="shrink-0 font-display text-[1.6rem] text-forest-700">
-                        {formatPrice(p.price, settings, lang)}
-                      </p>
-                    )}
-                  </div>
-                  <p className="mt-3 max-w-xl text-[1rem] leading-relaxed text-ink-soft">{s.short[lang]}</p>
-                  <span className="vine-link mt-4 text-sm text-forest-700">{t.common.learnMore}</span>
+                  <h2 className="mt-5 font-display text-[1.4rem] leading-tight text-forest-900 transition-colors group-hover:text-moss-500">
+                    {s.menuTitle[lang]}
+                  </h2>
+                  <p className="mt-2 line-clamp-3 text-[1rem] leading-relaxed text-ink-soft">{s.short[lang]}</p>
+                  <p className="mt-3 flex items-baseline justify-between gap-4">
+                    <span className="vine-link text-[0.95rem] text-forest-700">{t.common.learnMore}</span>
+                    {p && <span className="font-display text-[1.3rem] text-forest-700">{formatPrice(p.price, settings, lang)}</span>}
+                  </p>
                 </Link>
               </article>
             );
@@ -103,19 +99,16 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         </div>
       </section>
 
-      <section id="conditions" className="scroll-mt-24 bg-paper-2 py-20 md:py-28">
+      <section id="conditions" className="scroll-mt-16 bg-paper-2 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <p className="eyebrow" data-reveal>
-            {t.services.conditionsEyebrow}
-          </p>
-          <h2 className="display-lg mt-5 max-w-3xl text-forest-900" data-reveal style={delay(80)}>
+          <h2 className="display-lg max-w-3xl text-forest-900" data-reveal>
             {t.services.conditionsTitle}
           </h2>
-          <div className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {conditionGroups.map((g, i) => (
               <div key={g.title.bg} data-reveal style={delay((i % 3) * 100)}>
-                <h3 className="border-b border-forest-900/15 pb-4 font-display text-[1.6rem] text-forest-900">{g.title[lang]}</h3>
-                <ul className="leaf-list mt-5 space-y-2.5 text-[0.98rem] leading-relaxed text-ink-soft">
+                <h3 className="border-b border-forest-900/15 pb-3 font-display text-[1.3rem] leading-tight text-forest-900">{g.title[lang]}</h3>
+                <ul className="leaf-list mt-4 space-y-2 text-[1rem] leading-snug text-ink-soft">
                   {g.items[lang].map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -126,19 +119,16 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
         </div>
       </section>
 
-      <section id="prices" className="scroll-mt-24 bg-paper py-20 md:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <section id="prices" className="scroll-mt-16 bg-paper py-14 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <p className="eyebrow" data-reveal>
-              {t.home.pricesEyebrow}
-            </p>
-            <h2 className="display-lg mt-5 text-forest-900" data-reveal style={delay(80)}>
+            <h2 className="display-lg text-forest-900" data-reveal>
               {t.home.pricesTitle}
             </h2>
-            <p className="mt-6 max-w-sm text-[1rem] leading-relaxed text-ink-soft" data-reveal style={delay(140)}>
+            <p className="mt-5 max-w-sm text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(140)}>
               {t.home.pricesNote}
             </p>
-            <ul className="leaf-list mt-8 space-y-3 text-[0.98rem] text-ink-soft" data-reveal style={delay(200)}>
+            <ul className="leaf-list mt-7 space-y-3 text-[1.02rem] text-ink-soft" data-reveal style={delay(200)}>
               {t.services.principles.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -146,7 +136,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           </div>
           <div data-reveal style={delay(100)}>
             <Prices locale={lang} settings={settings} />
-            <div className="mt-10">
+            <div className="mt-8">
               <LeafLink href={href(lang, "book")}>{t.services.pageCta}</LeafLink>
             </div>
           </div>

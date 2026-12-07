@@ -144,7 +144,7 @@ export function ArticleEditor({ article, today }: { article?: Article; today: st
               />
             </div>
             <div className="rounded-[2px_14px_2px_14px] bg-paper-2 p-4">
-              <p className="text-[0.75rem] uppercase tracking-[0.14em] text-muted">Преглед в търсачката</p>
+              <p className="text-[0.9rem] font-semibold text-muted">Преглед в търсачката</p>
               <p className="mt-2 truncate text-[0.8rem] text-ink-soft">{previewPath}</p>
               <p className="truncate text-[1.1rem] text-[#1a0dab]">{seoTitle || "Заглавие"}</p>
               <p className="line-clamp-2 text-[0.85rem] text-ink-soft">{seoDesc || "Описание"}</p>

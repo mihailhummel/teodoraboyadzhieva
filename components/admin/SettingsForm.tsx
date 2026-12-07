@@ -236,7 +236,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         </div>
 
         <div className="mt-8">
-          <p className="label text-[0.78rem] font-semibold uppercase tracking-[0.06em] text-muted">Почивни дни и отпуск</p>
+          <p className="label text-[0.95rem] font-semibold text-muted">Почивни дни и отпуск</p>
           <p className="mt-1 text-[0.85rem] text-muted">В тези дати не се предлагат часове. Може и просто да добавите събитие „цял ден“ в Google Календар.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {s.booking.blockedDates.map((d) => (

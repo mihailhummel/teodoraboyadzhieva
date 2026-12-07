@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Canopy, FallingLeaves } from "./botanicals";
+import { Branch, FallingLeaves } from "./botanicals";
 import { JsonLd } from "./JsonLd";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { delay } from "@/lib/style";
@@ -11,7 +11,7 @@ export type Crumb = { name: string; path: string };
 export function Breadcrumbs({ items, dark = true }: { items: Crumb[]; dark?: boolean }) {
   return (
     <>
-      <nav aria-label="Breadcrumb" className={`text-[0.78rem] tracking-wide ${dark ? "text-sage-300" : "text-muted"}`}>
+      <nav aria-label="Breadcrumb" className={`text-[0.92rem] ${dark ? "text-sage-200" : "text-muted"}`}>
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {items.map((item, i) => (
             <li key={item.path} className="flex items-center gap-2">
@@ -34,9 +34,8 @@ export function Breadcrumbs({ items, dark = true }: { items: Crumb[]; dark?: boo
   );
 }
 
-/** Dark forest header for inner pages, optionally with a background photo. */
+/** Light header for inner pages, with an optional photo framed as a leaf. */
 export function PageHero({
-  eyebrow,
   title,
   lead,
   crumbs,
@@ -45,7 +44,6 @@ export function PageHero({
   children,
   compact = false,
 }: {
-  eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
   crumbs?: Crumb[];
@@ -55,47 +53,47 @@ export function PageHero({
   compact?: boolean;
 }) {
   return (
-    <section className="on-dark grain relative isolate overflow-hidden bg-forest-900 text-paper">
-      {image && (
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          preload
-          sizes="100vw"
-          quality={75}
-          className="-z-20 object-cover opacity-35 saturate-[0.8]"
-        />
-      )}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_0%,rgba(209,169,94,0.18),transparent_55%),linear-gradient(180deg,rgba(13,25,18,0.55),rgba(18,35,24,0.92))]" />
-      <Canopy className="pointer-events-none absolute -top-10 left-0 -z-10 h-[130%] w-full animate-sway opacity-30" />
+    <section data-hero="light" className="relative isolate overflow-hidden bg-paper-2">
+      <div className="absolute -right-[12%] -top-[40%] -z-10 h-[75vh] w-[75vh] rounded-full bg-[radial-gradient(circle,rgba(182,205,163,0.5),transparent_64%)]" />
+      <div className="absolute -bottom-[50%] -left-[10%] -z-10 h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(231,207,156,0.3),transparent_66%)]" />
       <FallingLeaves count={4} />
-      <div className={`mx-auto max-w-7xl px-5 sm:px-8 ${compact ? "pb-14 pt-36 md:pb-20 md:pt-44" : "pb-20 pt-40 md:pb-28 md:pt-52"}`}>
-        {crumbs && (
-          <div className="rise mb-8" style={delay(50)}>
-            <Breadcrumbs items={crumbs} />
-          </div>
-        )}
-        {eyebrow && (
-          <p className="eyebrow rise" style={delay(120)}>
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="display-lg rise mt-5 max-w-4xl" style={delay(220)}>
-          {title}
-        </h1>
-        {lead && (
-          <p className="rise mt-6 max-w-2xl text-[1.08rem] leading-relaxed text-sage-200 md:text-[1.18rem]" style={delay(340)}>
-            {lead}
-          </p>
-        )}
-        {children && (
-          <div className="rise mt-9" style={delay(440)}>
-            {children}
+      {!image && (
+        <Branch className="pointer-events-none absolute -right-12 top-20 -z-10 hidden w-80 rotate-[164deg] text-moss-400/30 md:block lg:right-[6%]" seed={9} />
+      )}
+      <div
+        className={`mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 ${image ? "lg:grid-cols-[1.15fr_0.85fr] lg:gap-16" : ""} ${
+          compact ? "pb-12 pt-32 md:pb-14 md:pt-36" : "pb-14 pt-32 md:pb-16 md:pt-40"
+        }`}
+      >
+        <div>
+          {crumbs && (
+            <div className="rise mb-6" style={delay(50)}>
+              <Breadcrumbs items={crumbs} dark={false} />
+            </div>
+          )}
+          <h1 className="display-lg rise max-w-4xl text-forest-900" style={delay(140)}>
+            {title}
+          </h1>
+          {lead && (
+            <p className="rise mt-5 max-w-2xl text-[1.1rem] leading-relaxed text-ink-soft md:text-[1.15rem]" style={delay(260)}>
+              {lead}
+            </p>
+          )}
+          {children && (
+            <div className="rise mt-8" style={delay(360)}>
+              {children}
+            </div>
+          )}
+        </div>
+        {image && (
+          <div className="rise relative" style={delay(220)}>
+            <div className="leaf-shape-lg absolute inset-0 translate-x-4 translate-y-3 rotate-[3deg] bg-forest-800" aria-hidden="true" />
+            <div className="leaf-shape-lg relative aspect-[16/10] overflow-hidden bg-paper-3 shadow-[0_30px_60px_-34px_rgba(17,48,26,0.55)] lg:aspect-[5/4]">
+              <Image src={image} alt={imageAlt} fill preload sizes="(min-width: 1024px) 460px, 100vw" quality={75} className="object-cover" />
+            </div>
           </div>
         )}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-sage-300/30 to-transparent" />
     </section>
   );
 }

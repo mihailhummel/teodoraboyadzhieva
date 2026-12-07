@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/home/Hero";
 import { Intro } from "@/components/home/Intro";
-import { Marquee } from "@/components/home/Marquee";
 import { ScrollText } from "@/components/home/ScrollText";
 import { Areas, type AreaItem } from "@/components/home/Areas";
 import { ServicesShowcase } from "@/components/home/ServicesShowcase";
@@ -13,9 +12,8 @@ import { ArticleCard } from "@/components/sections/ArticleCard";
 import { FaqList } from "@/components/sections/FaqList";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { VineLink } from "@/components/ui/LeafButton";
-import { Fern } from "@/components/ui/botanicals";
+import { Branch, Fern } from "@/components/ui/botanicals";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { about } from "@/lib/content/about";
 import { faq, fillFaq } from "@/lib/content/faq";
 import { services } from "@/lib/content/services";
 import { href, isLocale, serviceHref, type Locale, type ServiceId } from "@/lib/i18n/config";
@@ -42,16 +40,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 
 const areaLinks: ServiceId[] = ["individual", "children", "individual", "couples", "hypnotherapy", "group"];
 
-function SectionHead({ eyebrow, title, className = "", dark = false }: { eyebrow: string; title: string; className?: string; dark?: boolean }) {
+function SectionHead({ title, className = "", dark = false }: { title: string; className?: string; dark?: boolean }) {
   return (
-    <div className={className}>
-      <p className={`eyebrow ${dark ? "on-dark" : ""}`} data-reveal>
-        {eyebrow}
-      </p>
-      <h2 className={`display-lg mt-5 max-w-3xl ${dark ? "text-paper" : "text-forest-900"}`} data-reveal style={delay(80)}>
-        {title}
-      </h2>
-    </div>
+    <h2 className={`display-lg max-w-3xl ${dark ? "text-paper" : "text-forest-900"} ${className}`} data-reveal>
+      {title}
+    </h2>
   );
 }
 
@@ -80,100 +73,101 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <Hero locale={locale} />
+      <Hero locale={locale} phone={settings.contact.phone} />
       <Intro locale={locale} />
-      <Marquee items={about.methods.map((m) => m[locale])} label={t.about.methodsTitle} />
 
       {/* How I can help */}
-      <section id="help" className="relative bg-paper py-24 md:py-36">
+      <section id="help" aria-label={t.home.helpEyebrow} className="relative overflow-hidden bg-paper-2 py-16 lg:py-24">
+        <Branch className="pointer-events-none absolute -right-14 -top-16 w-72 rotate-[150deg] text-moss-400/25" seed={14} />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <p className="eyebrow" data-reveal>
-            {t.home.helpEyebrow}
-          </p>
           <ScrollText
             text={t.home.helpText}
-            className="mt-8 max-w-5xl font-display text-[1.7rem] leading-[1.3] text-forest-900 md:text-[2.5rem] md:leading-[1.22]"
+            className="max-w-5xl font-display text-[1.5rem] leading-[1.35] text-forest-900 md:text-[clamp(1.75rem,2.3vw,2.2rem)] md:leading-[1.3]"
           />
-          <div className="mt-24 grid gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
-            <div>
-              <SectionHead eyebrow={t.home.areasEyebrow} title={t.home.areasTitle} />
-              <p className="mt-6 max-w-sm text-[1rem] leading-relaxed text-ink-soft" data-reveal style={delay(160)}>
-                {t.services.lead}
-              </p>
-              <div className="mt-8" data-reveal style={delay(220)}>
-                <VineLink href={`${href(locale, "services")}#conditions`} className="text-forest-800">
-                  {t.services.conditionsTitle}
-                </VineLink>
-              </div>
+        </div>
+      </section>
+
+      {/* What people come with */}
+      <section className="relative bg-paper py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div>
+            <SectionHead title={t.home.areasTitle} />
+            <p className="mt-5 max-w-sm text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(120)}>
+              {t.services.lead}
+            </p>
+            <div className="mt-7" data-reveal style={delay(200)}>
+              <VineLink href={`${href(locale, "services")}#conditions`} className="text-forest-800">
+                {t.services.conditionsTitle}
+              </VineLink>
             </div>
-            <div data-reveal style={delay(120)}>
-              <Areas items={areas} />
-            </div>
+          </div>
+          <div data-reveal style={delay(120)}>
+            <Areas items={areas} />
           </div>
         </div>
       </section>
 
       {/* Services */}
-      <section className="relative overflow-hidden bg-paper-2 py-24 md:py-32">
+      <section className="relative overflow-hidden bg-paper-2 py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} />
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <SectionHead title={t.home.servicesTitle} />
             <div data-reveal style={delay(160)}>
               <VineLink href={href(locale, "services")} className="text-forest-800">
                 {t.nav.allServices}
               </VineLink>
             </div>
           </div>
-          <div className="mt-14" data-reveal style={delay(120)}>
+          <div className="mt-8" data-reveal style={delay(120)}>
             <ServicesShowcase items={showcase} moreLabel={t.common.learnMore} />
           </div>
         </div>
       </section>
 
       {/* First steps */}
-      <section className="on-dark grain relative isolate overflow-hidden bg-forest-900 py-24 text-paper md:py-32">
-        <div className="absolute -left-[10%] bottom-[-30%] -z-10 h-[60vh] w-[60vh] animate-drift-slow rounded-full bg-[radial-gradient(circle,rgba(125,154,105,0.3),transparent_65%)] blur-2xl" />
+      <section className="on-dark grain relative isolate overflow-hidden bg-forest-800 py-16 text-paper lg:py-24">
+        <div className="absolute -left-[10%] bottom-[-30%] -z-10 h-[60vh] w-[60vh] animate-drift-slow rounded-full bg-[radial-gradient(circle,rgba(107,156,87,0.35),transparent_65%)] blur-2xl" />
         <Fern className="pointer-events-none absolute -right-10 top-10 -z-10 h-[90%] w-auto text-sage-300/15" seed={3} />
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHead eyebrow={t.home.pathEyebrow} title={t.home.pathTitle} dark />
-          <div className="mt-16 md:mt-20">
+          <SectionHead title={t.home.pathTitle} dark />
+          <div className="mt-12 md:mt-14">
             <PathJourney steps={t.home.path} />
           </div>
         </div>
       </section>
 
       {/* Booking */}
-      <section id="booking" className="relative scroll-mt-20 bg-paper-2 py-24 md:py-32">
+      <section id="booking" className="relative scroll-mt-16 bg-paper-2 py-14 lg:py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <SectionHead eyebrow={t.home.bookingEyebrow} title={t.home.bookingTitle} />
-              <p className="lead mt-6 max-w-2xl" data-reveal style={delay(140)}>
+              <SectionHead title={t.home.bookingTitle} />
+              <p className="mt-3 max-w-3xl text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(120)}>
                 {t.home.bookingLead}
               </p>
             </div>
             <a href={telHref(settings.contact.phone)} className="group" data-reveal style={delay(200)}>
-              <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-muted">{t.common.callUs}</span>
+              <span className="block text-[0.95rem] text-muted">{t.common.callUs}</span>
               <span className="mt-1 block font-display text-[1.8rem] leading-none text-forest-900 transition-colors group-hover:text-moss-500">
                 {formatPhone(settings.contact.phone, locale)}
               </span>
             </a>
           </div>
-          <div className="mt-12" data-reveal="fade" style={delay(120)}>
+          <div className="mt-6" data-reveal="fade" style={delay(120)}>
             <Booking locale={locale} settings={settings} />
           </div>
         </div>
       </section>
 
       {/* Prices */}
-      <section className="bg-paper py-24 md:py-32">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <section className="bg-paper py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <SectionHead eyebrow={t.home.pricesEyebrow} title={t.home.pricesTitle} />
-            <p className="mt-6 max-w-sm text-[1rem] leading-relaxed text-ink-soft" data-reveal style={delay(160)}>
+            <SectionHead title={t.home.pricesTitle} />
+            <p className="mt-5 max-w-sm text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(120)}>
               {t.home.pricesNote}
             </p>
-            <ul className="leaf-list mt-8 space-y-3 text-[0.98rem] text-ink-soft" data-reveal style={delay(220)}>
+            <ul className="leaf-list mt-7 space-y-3 text-[1.02rem] text-ink-soft" data-reveal style={delay(200)}>
               {t.services.principles.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -187,17 +181,17 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
       {/* Articles */}
       {latest.length > 0 && (
-        <section className="border-t border-forest-900/10 bg-paper py-24 md:py-32">
+        <section className="bg-paper-2 py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHead eyebrow={t.home.articlesEyebrow} title={t.home.articlesTitle} />
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <SectionHead title={t.home.articlesTitle} />
               <div data-reveal style={delay(160)}>
                 <VineLink href={href(locale, "articles")} className="text-forest-800">
                   {t.home.articlesAll}
                 </VineLink>
               </div>
             </div>
-            <div className="mt-14 grid gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+            <div className="mt-10 grid gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
               {latest.map((a, i) => (
                 <div key={a.id} data-reveal style={delay(i * 120)}>
                   <ArticleCard article={a} locale={locale} />
@@ -209,11 +203,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       )}
 
       {/* FAQ */}
-      <section className="bg-paper-2 py-24 md:py-32">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <section className="bg-paper py-16 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <SectionHead eyebrow={t.home.faqEyebrow} title={t.home.faqTitle} />
-            <div className="mt-8" data-reveal style={delay(160)}>
+            <SectionHead title={t.home.faqTitle} />
+            <div className="mt-7" data-reveal style={delay(160)}>
               <VineLink href={href(locale, "faq")} className="text-forest-800">
                 {t.home.faqAll}
               </VineLink>

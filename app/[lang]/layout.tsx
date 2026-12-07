@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Brygada_1918, Onest } from "next/font/google";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
 import "../globals.css";
@@ -13,17 +13,16 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { businessJsonLd, websiteJsonLd } from "@/lib/seo";
 import { SITE, SITE_URL } from "@/lib/site";
 
-const display = Cormorant_Garamond({
+const display = Brygada_1918({
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-brygada",
   display: "swap",
 });
 
-const sans = Manrope({
+const sans = Onest({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-manrope",
+  variable: "--font-onest",
   display: "swap",
 });
 
@@ -32,7 +31,7 @@ export async function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#122318",
+  themeColor: "#1c4326",
   width: "device-width",
   initialScale: 1,
 };

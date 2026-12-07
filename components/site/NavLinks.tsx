@@ -26,7 +26,7 @@ export function DesktopNavBase({ items, current, allLabel, allHref }: { items: N
               </svg>
             </Link>
             <div className="invisible absolute left-1/2 top-full z-50 w-[34rem] -translate-x-1/2 translate-y-3 pt-5 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              <div className="leaf-shape-sm grid grid-cols-2 gap-x-6 gap-y-1 bg-paper p-6 text-forest-900 shadow-[0_30px_60px_-20px_rgba(13,25,18,0.35)] ring-1 ring-forest-900/5">
+              <div className="leaf-shape-sm grid grid-cols-2 gap-x-6 gap-y-1 bg-paper p-6 text-forest-900 shadow-[0_30px_60px_-20px_rgba(17,48,26,0.35)] ring-1 ring-forest-900/5">
                 {item.children.map((child) => (
                   <Link
                     key={child.href}
@@ -37,7 +37,7 @@ export function DesktopNavBase({ items, current, allLabel, allHref }: { items: N
                     {child.label}
                   </Link>
                 ))}
-                <Link href={allHref} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-sm text-forest-700">
+                <Link href={allHref} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-[0.95rem] text-forest-700">
                   {allLabel}
                 </Link>
               </div>
@@ -75,7 +75,7 @@ export function DesktopNavLive(props: { items: NavItem[]; allLabel: string; allH
 
 export function LangSwitchBase({ locale, targets, label }: { locale: Locale; targets: Record<Locale, string>; label: string }) {
   return (
-    <div className="flex items-center gap-1.5 text-[0.78rem] font-semibold tracking-[0.14em]" role="group" aria-label={label}>
+    <div className="flex items-center gap-1.5 text-[0.88rem] font-semibold tracking-[0.06em]" role="group" aria-label={label}>
       {(["bg", "en"] as Locale[]).map((l, i) => (
         <span key={l} className="flex items-center gap-1.5">
           {i > 0 && <span className="h-3 w-px bg-current opacity-30" aria-hidden="true" />}

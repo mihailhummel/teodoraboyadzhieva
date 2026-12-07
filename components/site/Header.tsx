@@ -29,7 +29,7 @@ export function Logo({ locale, onDark = true }: { locale: Locale; onDark?: boole
         <span className={`block font-display text-[1.32rem] font-semibold tracking-tight md:text-[1.45rem] ${onDark ? "" : "text-forest-900"}`}>
           {SITE.name[locale]}
         </span>
-        <span className="mt-1 block text-[0.62rem] font-semibold uppercase tracking-[0.24em] opacity-70">
+        <span className="mt-1.5 block text-[0.85rem] opacity-75">
           {locale === "bg" ? "Психолог в Шумен" : "Psychologist in Shumen"}
         </span>
       </span>
@@ -83,7 +83,7 @@ export function Header({ locale, settings }: { locale: Locale; settings: Setting
           <LangSwitchLive locale={locale} label={t.nav.language} fallback={langFallback} />
         </Suspense>
       </div>
-      <div className="relative mt-10 space-y-1 text-sm text-sage-200">
+      <div className="relative mt-10 space-y-1 text-[0.95rem] text-sage-200">
         <a href={telHref(settings.contact.phone)} className="block text-lg text-paper">
           {formatPhone(settings.contact.phone, locale)}
         </a>

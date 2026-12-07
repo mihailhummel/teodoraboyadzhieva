@@ -19,7 +19,7 @@ export function Areas({ items }: { items: AreaItem[] }) {
             <h3>
               <button
                 type="button"
-                className="group flex w-full items-center gap-6 py-6 text-left md:py-7"
+                className="group flex w-full items-center gap-5 py-4 text-left md:py-[1.05rem]"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpen(isOpen ? -1 : i)}
@@ -30,8 +30,8 @@ export function Areas({ items }: { items: AreaItem[] }) {
                   aria-hidden="true"
                 />
                 <span
-                  className={`flex-1 font-display text-[1.65rem] leading-tight transition-colors duration-300 md:text-[2.1rem] ${
-                    isOpen ? "text-forest-900" : "text-forest-900/70 group-hover:text-forest-900"
+                  className={`flex-1 font-display text-[1.35rem] leading-tight transition-colors duration-300 md:text-[1.6rem] ${
+                    isOpen ? "text-forest-900" : "text-forest-900/75 group-hover:text-forest-900"
                   }`}
                 >
                   {item.title}
@@ -50,9 +50,9 @@ export function Areas({ items }: { items: AreaItem[] }) {
               className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
             >
               <div className="overflow-hidden">
-                <div className="pb-8 pl-10 pr-4 md:pl-16">
-                  <p className="max-w-xl text-[1.02rem] leading-relaxed text-ink-soft">{item.text}</p>
-                  <Link href={item.href} className="vine-link mt-4 text-sm text-forest-700" tabIndex={isOpen ? 0 : -1}>
+                <div className="pb-6 pl-9 pr-4 md:pl-[3.75rem]">
+                  <p className="max-w-xl text-[1.05rem] leading-relaxed text-ink-soft">{item.text}</p>
+                  <Link href={item.href} className="vine-link mt-3 text-[0.95rem] text-forest-700" tabIndex={isOpen ? 0 : -1}>
                     {item.linkLabel}
                   </Link>
                 </div>

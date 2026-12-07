@@ -1,94 +1,97 @@
 import Image from "next/image";
 import { LeafAnchor } from "@/components/ui/LeafButton";
-import { Canopy, FallingLeaves, Fern } from "@/components/ui/botanicals";
+import { Branch, FallingLeaves, Fern } from "@/components/ui/botanicals";
+import { Marquee } from "@/components/home/Marquee";
+import { about } from "@/lib/content/about";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
+import { formatPhone, telHref } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { delay } from "@/lib/style";
 
-export function Hero({ locale }: { locale: Locale }) {
-  const t = getDictionary(locale).home;
+/** Slowly turning seal with the logo in the middle. */
+function Seal({ text }: { text: string }) {
   return (
-    <section className="on-dark grain relative isolate flex min-h-[100svh] items-center overflow-hidden bg-forest-900 text-paper">
-      {/* Light through the canopy */}
-      <div className="absolute inset-0 -z-20 bg-[linear-gradient(160deg,#0d1912_0%,#163020_48%,#1d3a28_100%)]" />
-      <div className="absolute -left-[10%] -top-[20%] -z-10 h-[75vh] w-[75vh] animate-drift rounded-full bg-[radial-gradient(circle,rgba(231,207,156,0.30),transparent_62%)] blur-2xl" />
-      <div className="absolute -right-[5%] top-[30%] -z-10 h-[60vh] w-[60vh] animate-drift-slow rounded-full bg-[radial-gradient(circle,rgba(125,154,105,0.35),transparent_65%)] blur-2xl" />
-      <div className="absolute bottom-[-25%] left-[30%] -z-10 h-[55vh] w-[55vh] animate-drift rounded-full bg-[radial-gradient(circle,rgba(209,169,94,0.16),transparent_60%)] blur-3xl [animation-delay:-8s]" />
-      <Canopy className="pointer-events-none absolute -top-16 left-0 -z-10 h-[125%] w-full origin-top animate-sway opacity-45" />
-      <FallingLeaves count={7} />
+    <div className="relative grid h-[8.5rem] w-[8.5rem] place-items-center rounded-full bg-paper shadow-[0_18px_40px_-18px_rgba(28,67,38,0.45)]">
+      <svg viewBox="0 0 160 160" className="spin-slow absolute inset-0 h-full w-full text-forest-800" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="seal-ring" d="M80 80 m -60 0 a 60 60 0 1 1 120 0 a 60 60 0 1 1 -120 0" />
+        </defs>
+        <text fill="currentColor" style={{ fontSize: 12.2, letterSpacing: "0.2em", fontWeight: 600, textTransform: "uppercase" }}>
+          <textPath href="#seal-ring" textLength="372">
+            {text}
+          </textPath>
+        </text>
+      </svg>
+      <Image src={SITE.logo} alt="" width={309} height={364} className="relative h-14 w-auto" sizes="56px" />
+    </div>
+  );
+}
 
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-24 pt-32 sm:px-8 md:pt-40 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10 lg:pb-28">
-        <div>
-          <p className="eyebrow rise" style={delay(100)}>
-            {t.eyebrow}
-          </p>
-          <h1 className="display-xl mt-7">
-            <span className="rise block" style={delay(200)}>
-              {t.titleA}
+export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
+  const t = getDictionary(locale).home;
+  const sealText = locale === "bg" ? "психолог · психотерапевт · хипнотерапевт · " : "psychologist · psychotherapist · hypnotherapist · ";
+
+  return (
+    <section
+      data-hero="light"
+      className="relative isolate flex flex-col overflow-hidden bg-paper lg:h-[100svh] lg:min-h-[40rem] lg:max-h-[60rem]"
+    >
+      {/* Soft light behind the portrait */}
+      <div className="absolute -right-[12%] -top-[18%] -z-10 h-[80vh] w-[80vh] rounded-full bg-[radial-gradient(circle,rgba(182,205,163,0.55),transparent_64%)]" />
+      <div className="absolute -bottom-[30%] left-[-12%] -z-10 h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(231,207,156,0.35),transparent_66%)]" />
+      <FallingLeaves count={8} />
+
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-5 pb-14 pt-28 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-10 lg:pt-24">
+        <div className="max-w-2xl">
+          <h1 className="text-forest-900">
+            <span className="rise block text-[clamp(2.9rem,5.4vw,5.1rem)] leading-[0.98] tracking-[-0.025em]" style={delay(120)}>
+              {SITE.name[locale]}
             </span>
-            <span className="rise block italic text-honey-soft" style={delay(340)}>
-              {t.titleB}
-            </span>
-            <span className="sr-only">
-              {locale === "bg" ? ". Психолог и психотерапевт в Шумен, Теодора Бояджиева" : ". Psychologist and psychotherapist in Shumen, Teodora Boyadzhieva"}
+            <span className="rise mt-5 block text-[clamp(1.25rem,1.75vw,1.7rem)] leading-snug text-moss-500" style={delay(260)}>
+              {t.eyebrow}
             </span>
           </h1>
-          <p className="rise mt-8 max-w-xl text-[1.08rem] leading-relaxed text-sage-200 md:text-[1.2rem]" style={delay(480)}>
+          <p className="rise mt-6 max-w-[34rem] text-[1.08rem] leading-relaxed text-ink-soft lg:text-[1.15rem]" style={delay(400)}>
             {t.lead}
           </p>
-          <div className="rise mt-10 flex flex-wrap items-center gap-x-8 gap-y-5" style={delay(600)}>
-            <LeafAnchor href="#booking" variant="light">
-              {t.ctaPrimary}
-            </LeafAnchor>
-            <a href="#help" className="vine-link text-paper">
-              {t.ctaSecondary}
+          <div className="rise mt-9 flex flex-wrap items-center gap-x-9 gap-y-6" style={delay(540)}>
+            <LeafAnchor href="#booking">{t.ctaPrimary}</LeafAnchor>
+            <a href={telHref(phone)} className="group block">
+              <span className="block text-[0.9rem] text-muted">{locale === "bg" ? "или се обадете" : "or call"}</span>
+              <span className="block font-display text-[1.4rem] leading-tight text-forest-900 transition-colors group-hover:text-moss-500">
+                {formatPhone(phone, locale)}
+              </span>
             </a>
           </div>
-          <ul className="rise mt-14 flex flex-wrap gap-x-8 gap-y-3 text-[0.78rem] font-medium uppercase tracking-[0.14em] text-sage-300" style={delay(740)}>
-            {t.facts.map((f) => (
-              <li key={f} className="flex items-center gap-3">
-                <span className="block h-2 w-2 shrink-0 rounded-[0_70%_0_70%] bg-honey/70" aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[26rem] lg:mr-0">
-          <Fern className="pointer-events-none absolute -left-24 bottom-[-6%] hidden h-[85%] w-auto text-sage-300/45 md:block" />
-          <div className="rise relative" style={delay(300)}>
-            <div className="arch absolute inset-0 translate-x-4 translate-y-4 border border-sage-300/35" aria-hidden="true" />
-            <div className="arch relative aspect-[4/5] overflow-hidden bg-forest-800 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]">
+        <div className="rise relative mx-auto w-[min(78vw,22rem)] lg:mr-6 lg:w-auto" style={delay(300)}>
+          <div className="relative aspect-[4/5] lg:h-[min(60svh,34rem)]">
+            {/* Green leaf panel tilted behind the photo */}
+            <div className="leaf-shape-lg absolute inset-0 translate-x-5 translate-y-4 rotate-[4deg] overflow-hidden bg-forest-800" aria-hidden="true">
+              <Fern className="absolute -right-8 bottom-0 h-[95%] w-auto text-sage-300/25" seed={21} />
+            </div>
+            <div className="leaf-shape-lg relative h-full w-full overflow-hidden bg-paper-2 shadow-[0_34px_70px_-34px_rgba(17,48,26,0.6)]">
               <Image
                 src={SITE.portrait}
                 alt={locale === "bg" ? "Психолог Теодора Бояджиева" : "Psychologist Teodora Boyadzhieva"}
                 fill
                 preload
-                sizes="(min-width: 1024px) 420px, 80vw"
-                className="object-cover object-[50%_20%]"
+                sizes="(min-width: 1024px) 440px, 78vw"
+                className="object-cover object-[50%_22%]"
                 quality={85}
               />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(13,25,18,0.55))]" />
             </div>
-            <p className="mt-8 text-center text-xs uppercase tracking-[0.26em] text-sage-300">
-              {SITE.name[locale]}
-              <span className="mx-3 inline-block h-px w-6 translate-y-[-3px] bg-sage-300/50 align-middle" aria-hidden="true" />
-              {SITE.city[locale]}
-            </p>
+            <Branch className="pointer-events-none absolute -left-16 -top-12 w-52 rotate-[-16deg] text-moss-400/45 lg:-left-20 lg:w-60" seed={9} />
+            <div className="absolute -bottom-6 -left-8 lg:-left-16 lg:bottom-10">
+              <Seal text={sealText} />
+            </div>
           </div>
         </div>
       </div>
 
-      <a
-        href="#intro"
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.65rem] uppercase tracking-[0.3em] text-sage-300 md:flex"
-        aria-label={locale === "bg" ? "Надолу" : "Scroll down"}
-      >
-        <span className="relative block h-12 w-px overflow-hidden bg-sage-300/20">
-          <span className="absolute inset-0 bg-sage-300 [animation:scroll-cue_2.6s_ease-in-out_infinite]" />
-        </span>
-      </a>
+      <Marquee items={about.methods.map((m) => m[locale])} label={getDictionary(locale).about.methodsTitle} />
     </section>
   );
 }

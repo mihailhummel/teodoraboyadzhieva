@@ -91,38 +91,6 @@ export function Branch({ className, style, seed = 3, leaves = 16 }: { className?
   );
 }
 
-/** Blurred leaf shadows that sway over the hero, like light through a canopy. */
-export function Canopy({ className }: { className?: string }) {
-  const rnd = prng(42);
-  const clusters = [
-    { cx: 140, cy: 60, n: 26, r: 170 },
-    { cx: 980, cy: 30, n: 32, r: 210 },
-    { cx: 1180, cy: 260, n: 18, r: 150 },
-  ];
-  const leaves = clusters.flatMap((c, ci) =>
-    Array.from({ length: c.n }, (_, i) => {
-      const a = rnd() * Math.PI * 2;
-      const d = Math.sqrt(rnd()) * c.r;
-      const x = c.cx + Math.cos(a) * d;
-      const y = c.cy + Math.sin(a) * d * 0.7;
-      const len = 46 + rnd() * 52;
-      return <path key={`${ci}-${i}`} d={leafPath(len, len * 0.34)} transform={`translate(${x} ${y}) rotate(${rnd() * 360})`} />;
-    }),
-  );
-  return (
-    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="canopy-blur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="7" />
-        </filter>
-      </defs>
-      <g filter="url(#canopy-blur)" fill="#06110a">
-        {leaves}
-      </g>
-    </svg>
-  );
-}
-
 /** A handful of leaves drifting down slowly. Pure CSS animation. */
 export function FallingLeaves({ count = 6, className }: { count?: number; className?: string }) {
   const rnd = prng(11);

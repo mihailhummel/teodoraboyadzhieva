@@ -43,10 +43,10 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
   ];
   return (
     <>
-      <PageHero eyebrow={t.privacy.eyebrow} title={t.privacy.title} crumbs={crumbs} compact />
-      <section className="bg-paper py-20 md:py-28">
+      <PageHero title={t.privacy.title} crumbs={crumbs} compact />
+      <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <p className="text-[0.85rem] text-muted">
+          <p className="text-[0.92rem] text-muted">
             {lang === "bg" ? "Последна актуализация" : "Last updated"}: {formatDate(privacyUpdated, lang)}
           </p>
           <div className="prose-leaf mt-8">

@@ -12,7 +12,7 @@ export default function GlobalNotFound() {
     <html lang="bg">
       <body className="grid min-h-screen place-items-center bg-forest-900 px-6 text-paper">
         <main className="max-w-xl text-center">
-          <p className="text-xs uppercase tracking-[0.3em] text-sage-300">404</p>
+          <p className="text-[2.5rem] leading-none text-honey-soft" style={{ fontFamily: "Georgia, serif" }}>404</p>
           <h1 className="mt-6 text-5xl" style={{ fontFamily: "Georgia, serif" }}>
             Тази страница не съществува
           </h1>

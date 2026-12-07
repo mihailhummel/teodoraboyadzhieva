@@ -60,13 +60,13 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
   return (
     <>
-      <PageHero eyebrow={t.services.eyebrow} title={s.title[lang]} lead={s.lead[lang]} crumbs={crumbs} image={s.image} imageAlt={s.imageAlt[lang]}>
-        <LeafAnchor href="#booking" variant="light">
+      <PageHero title={s.title[lang]} lead={s.lead[lang]} crumbs={crumbs} image={s.image} imageAlt={s.imageAlt[lang]}>
+        <LeafAnchor href="#booking">
           {t.services.pageCta}
         </LeafAnchor>
       </PageHero>
 
-      <section className="relative bg-paper py-20 md:py-28">
+      <section className="relative bg-paper py-14 lg:py-20">
         <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
           <div>
             <div className="space-y-6 text-[1.08rem] leading-[1.85] text-ink-soft">
@@ -77,12 +77,12 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               ))}
             </div>
             {s.highlight && (
-              <blockquote className="mt-12 border-l border-moss-400 pl-6 font-display text-[1.7rem] italic leading-snug text-forest-800 md:text-[2rem]" data-reveal>
+              <blockquote className="mt-12 border-l-2 border-moss-400 pl-6 font-display text-[1.5rem] leading-snug text-forest-800 md:text-[1.75rem]" data-reveal>
                 {s.highlight[lang]}
               </blockquote>
             )}
             {s.list && s.listTitle && (
-              <div className="mt-14" data-reveal>
+              <div className="mt-12" data-reveal>
                 <h2 className="display-md text-forest-900">{s.listTitle[lang]}</h2>
                 <ul className="leaf-list mt-7 grid gap-x-10 gap-y-3 text-[1.02rem] leading-relaxed text-ink-soft sm:grid-cols-2">
                   {s.list[lang].map((item) => (
@@ -96,7 +96,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           <aside className="relative">
             <div className="leaf-shape relative overflow-hidden bg-forest-900 p-8 text-paper lg:sticky lg:top-28" data-reveal>
               <Fern className="pointer-events-none absolute -right-6 bottom-0 h-full w-auto text-sage-300/15" seed={13} />
-              <p className="relative text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-sage-300">{t.services.priceFrom}</p>
+              <p className="relative text-[0.95rem] font-semibold text-sage-300">{t.services.priceFrom}</p>
               <p className="relative mt-2 font-display text-[3rem] leading-none text-honey-soft">
                 {price ? formatPrice(price.price, settings, lang) : <span className="text-[1.7rem]">{t.common.priceOnRequest}</span>}
               </p>
@@ -119,24 +119,21 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         </div>
       </section>
 
-      <section id="booking" className="scroll-mt-20 bg-paper-2 py-20 md:py-28">
+      <section id="booking" className="scroll-mt-16 bg-paper-2 py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <p className="eyebrow" data-reveal>
-            {t.home.bookingEyebrow}
-          </p>
-          <h2 className="display-lg mt-5 text-forest-900" data-reveal style={delay(80)}>
+          <h2 className="display-lg text-forest-900" data-reveal>
             {t.home.bookingTitle}
           </h2>
-          <p className="lead mt-6 max-w-2xl" data-reveal style={delay(140)}>
+          <p className="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-ink-soft" data-reveal style={delay(100)}>
             {t.home.bookingLead}
           </p>
-          <div className="mt-12" data-reveal="fade">
+          <div className="mt-8" data-reveal="fade">
             <Booking locale={lang} settings={settings} initialType={bookable} />
           </div>
         </div>
       </section>
 
-      <section className="bg-paper py-20 md:py-28">
+      <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <h2 className="display-md text-forest-900" data-reveal>
             {t.services.relatedTitle}

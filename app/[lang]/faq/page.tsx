@@ -35,8 +35,8 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
   ];
   return (
     <>
-      <PageHero eyebrow={t.faqPage.eyebrow} title={t.faqPage.title} lead={t.faqPage.lead} crumbs={crumbs} compact />
-      <section className="bg-paper py-20 md:py-28">
+      <PageHero title={t.faqPage.title} lead={t.faqPage.lead} crumbs={crumbs} compact />
+      <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto max-w-4xl px-5 sm:px-8" data-reveal>
           <FaqList items={items} locale={lang} />
         </div>

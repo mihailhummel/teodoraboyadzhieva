@@ -39,20 +39,20 @@ export default async function BookPage({ params }: PageProps<"/[lang]/book">) {
 
   return (
     <>
-      <PageHero eyebrow={t.home.bookingEyebrow} title={t.home.bookingTitle} lead={t.home.bookingLead} crumbs={crumbs} compact>
+      <PageHero title={t.home.bookingTitle} lead={t.home.bookingLead} crumbs={crumbs} compact>
         <a href={telHref(settings.contact.phone)} className="group inline-block">
-          <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-sage-300">{t.common.callUs}</span>
-          <span className="mt-1 block font-display text-[1.9rem] leading-none text-paper group-hover:text-honey-soft">
+          <span className="block text-[0.95rem] text-muted">{t.common.callUs}</span>
+          <span className="mt-1 block font-display text-[1.8rem] leading-none text-forest-900 transition-colors group-hover:text-moss-500">
             {formatPhone(settings.contact.phone, lang)}
           </span>
         </a>
       </PageHero>
-      <section id="booking" className="bg-paper-2 py-16 md:py-24">
+      <section id="booking" className="bg-paper-2 py-12 lg:py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <Booking locale={lang} settings={settings} />
         </div>
       </section>
-      <section className="bg-paper py-20 md:py-28">
+      <section className="bg-paper py-14 lg:py-20">
         <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
           <div data-reveal>
             <h2 className="display-md text-forest-900">{t.services.pricesTitle}</h2>

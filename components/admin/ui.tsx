@@ -14,7 +14,7 @@ export function AdminTitle({ title, lead, action }: { title: string; lead?: stri
 
 export function Panel({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[3px_28px_3px_28px] bg-paper p-6 shadow-[0_1px_0_rgba(18,35,24,0.06)] ring-1 ring-forest-900/8 sm:p-8 ${className}`}>
+    <section className={`rounded-[3px_28px_3px_28px] bg-paper p-6 shadow-[0_1px_0_rgba(28,67,38,0.06)] ring-1 ring-forest-900/8 sm:p-8 ${className}`}>
       {title && <h2 className="mb-5 font-display text-[1.6rem] leading-tight text-forest-900">{title}</h2>}
       {children}
     </section>

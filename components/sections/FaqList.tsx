@@ -8,7 +8,7 @@ export function FaqList({ items, locale, dark = false }: { items: FaqItem[]; loc
       {items.map((item) => (
         <details key={item.q.bg} className={`group border-b ${dark ? "border-sage-300/20" : "border-forest-900/15"}`}>
           <summary
-            className={`flex cursor-pointer list-none items-center gap-6 py-6 font-display text-[1.45rem] leading-snug md:text-[1.7rem] [&::-webkit-details-marker]:hidden ${
+            className={`flex cursor-pointer list-none items-center gap-6 py-[1.1rem] font-display text-[1.3rem] leading-snug md:text-[1.45rem] [&::-webkit-details-marker]:hidden ${
               dark ? "text-paper" : "text-forest-900"
             }`}
           >
@@ -18,7 +18,7 @@ export function FaqList({ items, locale, dark = false }: { items: FaqItem[]; loc
               <span className="absolute left-1/2 top-0 h-4 w-px bg-current opacity-60 transition-transform duration-500 group-open:scale-y-0" />
             </span>
           </summary>
-          <p className={`max-w-3xl pb-7 pr-10 text-[1.02rem] leading-relaxed ${dark ? "text-sage-200" : "text-ink-soft"}`}>{item.a[locale]}</p>
+          <p className={`max-w-3xl pb-6 pr-10 text-[1.05rem] leading-relaxed ${dark ? "text-sage-200" : "text-ink-soft"}`}>{item.a[locale]}</p>
         </details>
       ))}
     </div>

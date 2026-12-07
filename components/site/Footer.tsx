@@ -23,7 +23,7 @@ export function SocialLinks({ settings, className = "" }: { settings: Settings; 
     <ul className={`flex flex-wrap gap-x-6 gap-y-2 ${className}`}>
       {entries.map((k) => (
         <li key={k}>
-          <a href={settings.social[k]} target="_blank" rel="noopener noreferrer me" className="vine-link text-sm">
+          <a href={settings.social[k]} target="_blank" rel="noopener noreferrer me" className="vine-link text-[0.95rem]">
             {socialNames[k]}
           </a>
         </li>
@@ -37,24 +37,24 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
   const c = settings.contact;
   const rows = scheduleRows(settings.booking.weekly, t.weekdays).filter((r) => r.hours);
   return (
-    <footer className="on-dark grain relative isolate overflow-hidden bg-forest-950 text-sage-200">
-      <Branch className="pointer-events-none absolute -right-24 -top-10 -z-10 w-[38rem] max-w-none rotate-[8deg] text-forest-800/70" />
-      <div className="mx-auto max-w-7xl px-5 pb-10 pt-20 sm:px-8 md:pt-28">
-        <div className="grid gap-14 border-b border-sage-300/15 pb-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="on-dark grain relative isolate overflow-hidden bg-forest-900 text-sage-100">
+      <Branch className="pointer-events-none absolute -right-24 -top-10 -z-10 w-[38rem] max-w-none rotate-[8deg] text-forest-700/70" />
+      <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
+        <div className="grid gap-12 border-b border-sage-300/15 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <div className="flex items-center gap-4">
               <Image src={SITE.logo} alt="" width={309} height={364} className="h-16 w-auto" sizes="64px" />
               <div>
                 <p className="font-display text-2xl text-paper">{SITE.name[locale]}</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.22em] text-sage-300">{SITE.role[locale]}</p>
+                <p className="mt-1 text-[0.95rem] text-sage-200">{SITE.role[locale]}</p>
               </div>
             </div>
-            <p className="mt-8 max-w-sm font-display text-[1.55rem] leading-snug text-paper/90">{t.footer.tagline}</p>
+            <p className="mt-7 max-w-sm font-display text-[1.45rem] leading-snug text-paper/90">{t.footer.tagline}</p>
           </div>
 
           <nav aria-label={t.footer.navTitle}>
-            <p className="eyebrow">{t.footer.navTitle}</p>
-            <ul className="mt-6 space-y-2.5 text-[0.95rem]">
+            <h2 className="font-display text-[1.3rem] text-paper">{t.footer.navTitle}</h2>
+            <ul className="mt-5 space-y-2 text-[1rem]">
               {(
                 [
                   ["home", t.nav.home],
@@ -76,8 +76,8 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
           </nav>
 
           <nav aria-label={t.footer.servicesTitle}>
-            <p className="eyebrow">{t.footer.servicesTitle}</p>
-            <ul className="mt-6 space-y-2.5 text-[0.95rem]">
+            <h2 className="font-display text-[1.3rem] text-paper">{t.footer.servicesTitle}</h2>
+            <ul className="mt-5 space-y-2 text-[1rem]">
               {services.map((s) => (
                 <li key={s.id}>
                   <Link href={serviceHref(locale, s.id)} className="transition-colors hover:text-paper">
@@ -89,8 +89,8 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
           </nav>
 
           <div>
-            <p className="eyebrow">{t.footer.contactTitle}</p>
-            <address className="mt-6 space-y-4 text-[0.95rem] not-italic">
+            <h2 className="font-display text-[1.3rem] text-paper">{t.footer.contactTitle}</h2>
+            <address className="mt-5 space-y-4 text-[1rem] not-italic">
               <a href={telHref(c.phone)} className="block font-display text-[1.7rem] leading-none text-paper transition-colors hover:text-honey-soft">
                 {formatPhone(c.phone, locale)}
               </a>
@@ -103,7 +103,7 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
                 {c.postalCode} {c.city[locale]}
               </p>
               {rows.length > 0 && (
-                <dl className="space-y-1 text-sm">
+                <dl className="space-y-1 text-[0.95rem]">
                   {rows.map((r) => (
                     <div key={r.label} className="flex justify-between gap-4 border-b border-sage-300/10 pb-1">
                       <dt>{r.label}</dt>
@@ -117,8 +117,8 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
           </div>
         </div>
 
-        <p className="mt-8 max-w-3xl text-xs leading-relaxed text-sage-300/80">{t.footer.emergency}</p>
-        <div className="mt-6 flex flex-col gap-3 text-xs text-sage-300/70 sm:flex-row sm:items-center sm:justify-between">
+        <p className="mt-8 max-w-3xl text-[0.92rem] leading-relaxed text-sage-200/90">{t.footer.emergency}</p>
+        <div className="mt-6 flex flex-col gap-3 text-[0.9rem] text-sage-200/80 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {SITE.fullName[locale]}. {t.footer.rights}
           </p>

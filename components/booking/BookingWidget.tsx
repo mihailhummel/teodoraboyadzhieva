@@ -268,7 +268,7 @@ export function BookingWidget(props: Props) {
   if (!type) return <p className="text-ink-soft">{t.disabled}</p>;
 
   return (
-    <div ref={rootRef} className="relative scroll-mt-28 overflow-hidden rounded-[4px_48px_4px_48px] bg-paper shadow-[0_40px_80px_-50px_rgba(18,35,24,0.55)] ring-1 ring-forest-900/10">
+    <div ref={rootRef} className="relative scroll-mt-28 overflow-hidden rounded-[4px_48px_4px_48px] bg-paper shadow-[0_40px_80px_-50px_rgba(28,67,38,0.55)] ring-1 ring-forest-900/10">
       <p className="sr-only" aria-live="polite">
         {loading ? t.loading : notice ?? ""}
       </p>
@@ -278,7 +278,7 @@ export function BookingWidget(props: Props) {
           {/* Type and format */}
           <div className="border-b border-forest-900/10 p-6 sm:p-8 lg:border-b-0 lg:border-r">
             <fieldset>
-              <legend className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{t.stepType}</legend>
+              <legend className="text-[0.95rem] font-semibold text-muted">{t.stepType}</legend>
               <div className="mt-4 grid gap-2">
                 {types.map((x) => {
                   const checked = x.id === typeId;
@@ -308,7 +308,7 @@ export function BookingWidget(props: Props) {
                       />
                       <span className="flex-1">
                         <span className="block font-display text-[1.35rem] leading-tight text-forest-900">{x.name}</span>
-                        <span className="mt-1 block text-[0.8rem] text-muted">
+                        <span className="mt-1 block text-[0.92rem] text-muted">
                           {x.durationMin} {minutesLabel}
                           <span className="mx-2 inline-block h-px w-3 translate-y-[-3px] bg-current align-middle opacity-50" aria-hidden="true" />
                           {x.priceLabel}
@@ -322,7 +322,7 @@ export function BookingWidget(props: Props) {
 
             {allowOffice && allowOnline && (
               <fieldset className="mt-8">
-                <legend className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{t.stepFormat}</legend>
+                <legend className="text-[0.95rem] font-semibold text-muted">{t.stepFormat}</legend>
                 <div className="mt-4 grid grid-cols-2 gap-6">
                   {(["office", "online"] as const).map((v) => {
                     const checked = format === v;
@@ -336,7 +336,7 @@ export function BookingWidget(props: Props) {
                         >
                           {v === "office" ? t.office : t.online}
                         </span>
-                        <span className="mt-0.5 block text-[0.8rem] text-muted">{v === "office" ? t.officeHint : t.onlineHint}</span>
+                        <span className="mt-0.5 block text-[0.92rem] text-muted">{v === "office" ? t.officeHint : t.onlineHint}</span>
                         <span
                           className={`mt-3 block h-px origin-left bg-forest-800 transition-transform duration-500 ${checked ? "scale-x-100" : "scale-x-0"}`}
                           aria-hidden="true"
@@ -381,9 +381,9 @@ export function BookingWidget(props: Props) {
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-7 text-center text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-muted" aria-hidden="true">
+            <div className="mt-5 grid grid-cols-7 text-center text-[0.9rem] font-semibold text-muted" aria-hidden="true">
               {t.weekdaysShort.map((w) => (
-                <span key={w} className="pb-3">
+                <span key={w} className="pb-2">
                   {w}
                 </span>
               ))}
@@ -406,7 +406,7 @@ export function BookingWidget(props: Props) {
                     }}
                     aria-pressed={selected}
                     aria-label={capitalize(fmtDay(ymd, { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
-                    className={`relative mx-auto grid aspect-square w-full max-w-[3.1rem] place-items-center text-[0.98rem] transition-all duration-300 ${
+                    className={`relative mx-auto grid aspect-square w-full max-w-[2.85rem] place-items-center text-[0.98rem] transition-all duration-300 ${
                       selected
                         ? "rounded-[2px_16px_2px_16px] bg-forest-800 font-semibold text-paper"
                         : available
@@ -429,7 +429,7 @@ export function BookingWidget(props: Props) {
 
           {/* Times */}
           <div className="flex flex-col p-6 sm:p-8">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{t.chooseTime}</p>
+            <p className="text-[0.95rem] font-semibold text-muted">{t.chooseTime}</p>
             <p className="mt-2 min-h-[1.75rem] font-display text-[1.35rem] leading-tight text-forest-900">
               {day ? capitalize(fmtDay(day)) : " "}
             </p>
@@ -469,7 +469,7 @@ export function BookingWidget(props: Props) {
               )}
             </div>
             {notice && <p className="mt-5 text-[0.9rem] text-clay">{notice}</p>}
-            <p className="mt-6 text-[0.76rem] text-muted">{t.timezoneNote}</p>
+            <p className="mt-6 text-[0.92rem] text-muted">{t.timezoneNote}</p>
           </div>
         </div>
       )}
@@ -482,7 +482,7 @@ export function BookingWidget(props: Props) {
           <div className="overflow-hidden">
             <div className="flex flex-col gap-5 border-t border-forest-900/10 bg-sage-100/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
               <p className="text-[0.95rem] text-ink-soft">
-                <span className="mr-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{t.selected}</span>
+                <span className="mr-3 text-[0.95rem] font-semibold text-muted">{t.selected}</span>
                 {slot && day && (
                   <span className="font-display text-[1.35rem] text-forest-900">
                     {capitalize(fmtDay(day))}, {fmtTime(slot)}
@@ -501,11 +501,11 @@ export function BookingWidget(props: Props) {
       {stage === "details" && slot && (
         <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
           <aside className="border-b border-forest-900/10 bg-forest-900 p-6 text-paper sm:p-8 lg:border-b-0">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-sage-300">{t.summary}</p>
+            <p className="text-[0.95rem] font-semibold text-sage-300">{t.summary}</p>
             <dl className="mt-5 space-y-5">
               {summaryRows.map((r) => (
                 <div key={r.label}>
-                  <dt className="text-[0.78rem] text-sage-300">{r.label}</dt>
+                  <dt className="text-[0.92rem] text-sage-300">{r.label}</dt>
                   <dd className="mt-1 font-display text-[1.35rem] leading-snug">{r.value}</dd>
                 </div>
               ))}
@@ -516,14 +516,14 @@ export function BookingWidget(props: Props) {
                 setStage("pick");
                 setSubmitError(null);
               }}
-              className="vine-link mt-8 text-sm text-honey-soft"
+              className="vine-link mt-8 text-[0.95rem] text-honey-soft"
             >
               {t.change}
             </button>
           </aside>
 
           <form onSubmit={onSubmit} noValidate className="p-6 sm:p-8 lg:p-10">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted">{t.stepDetails}</p>
+            <p className="text-[0.95rem] font-semibold text-muted">{t.stepDetails}</p>
             <div className="mt-6 grid gap-7 sm:grid-cols-2">
               <div className="field sm:col-span-2">
                 <label htmlFor="bk-name">{f.name}</label>
@@ -665,12 +665,12 @@ export function BookingWidget(props: Props) {
           <dl className="mx-auto mt-8 grid max-w-xl gap-x-10 gap-y-4 text-left sm:grid-cols-2">
             {booked.map((r) => (
               <div key={r.label}>
-                <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted">{r.label}</dt>
+                <dt className="text-[0.95rem] font-semibold text-muted">{r.label}</dt>
                 <dd className="mt-1 font-display text-[1.2rem] leading-snug text-forest-900">{r.value}</dd>
               </div>
             ))}
           </dl>
-          <button type="button" onClick={reset} className="vine-link mt-10 text-sm text-forest-700">
+          <button type="button" onClick={reset} className="vine-link mt-10 text-[0.95rem] text-forest-700">
             {t.successAnother}
           </button>
         </div>

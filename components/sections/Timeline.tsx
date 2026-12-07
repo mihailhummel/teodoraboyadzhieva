@@ -3,13 +3,13 @@ export function Timeline({ items }: { items: Array<{ title: string; place: strin
   return (
     <ol className="relative border-l border-forest-900/15 pl-8">
       {items.map((item, i) => (
-        <li key={i} className="relative pb-9 last:pb-0">
+        <li key={i} className="relative pb-6 last:pb-0">
           <span
-            className="absolute -left-[2.43rem] top-1.5 block h-3.5 w-3.5 rounded-[0_70%_0_70%] border border-moss-500 bg-paper"
+            className="absolute -left-[2.43rem] top-1 block h-3.5 w-3.5 rounded-[0_70%_0_70%] border border-moss-500 bg-paper"
             aria-hidden="true"
           />
-          <h3 className="font-display text-[1.45rem] leading-snug text-forest-900">{item.title}</h3>
-          <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft">{item.place}</p>
+          <h3 className="font-display text-[1.25rem] leading-snug text-forest-900">{item.title}</h3>
+          <p className="mt-1 text-[1rem] leading-relaxed text-ink-soft">{item.place}</p>
         </li>
       ))}
     </ol>

@@ -27,10 +27,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/og/[
   const t = copy[isLocale(lang) ? lang : "bg"];
   const dir = join(process.cwd(), "assets", "fonts");
   const [serifCyr, serifLat, sansCyr, sansLat, logo] = await Promise.all([
-    readFile(join(dir, "cormorant-garamond-cyrillic-600-normal.woff")),
-    readFile(join(dir, "cormorant-garamond-latin-600-normal.woff")),
-    readFile(join(dir, "manrope-cyrillic-500-normal.woff")),
-    readFile(join(dir, "manrope-latin-500-normal.woff")),
+    readFile(join(dir, "brygada-1918-cyrillic-500-normal.woff")),
+    readFile(join(dir, "brygada-1918-latin-500-normal.woff")),
+    readFile(join(dir, "onest-cyrillic-500-normal.woff")),
+    readFile(join(dir, "onest-latin-500-normal.woff")),
     readFile(join(process.cwd(), "public", "images", "logo.png")),
   ]);
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
@@ -43,9 +43,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/og/[
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "linear-gradient(150deg, #0d1912 0%, #163020 55%, #1d3a28 100%)",
+          background: "linear-gradient(150deg, #11301a 0%, #1f4a2a 55%, #24532f 100%)",
           color: "#f6f2e9",
-          fontFamily: "Manrope",
+          fontFamily: "Onest",
         }}
       >
         <div
@@ -60,7 +60,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/og/[
           }}
         />
         <svg width="520" height="630" viewBox="0 0 520 630" style={{ position: "absolute", right: -40, top: 0 }}>
-          <g fill="none" stroke="rgba(180,195,166,0.22)" strokeWidth="2">
+          <g fill="none" stroke="rgba(182,205,163,0.22)" strokeWidth="2">
             <path d="M260 640 C 290 470, 220 300, 300 40" />
             {Array.from({ length: 11 }, (_, i) => {
               const y = 600 - i * 52;
@@ -79,13 +79,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/og/[
           <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logoSrc} width={72} height={85} alt="" />
-            <div style={{ display: "flex", fontSize: 22, letterSpacing: 5, color: "#b4c3a6" }}>{t.eyebrow}</div>
+            <div style={{ display: "flex", fontSize: 22, letterSpacing: 5, color: "#b6cda3" }}>{t.eyebrow}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Cormorant", fontSize: 104, lineHeight: 1, letterSpacing: -2 }}>{t.name}</div>
-            <div style={{ display: "flex", fontFamily: "Cormorant", fontSize: 54, color: "#e7cf9c", marginTop: 22 }}>{t.line}</div>
+            <div style={{ display: "flex", fontFamily: "Brygada", fontSize: 104, lineHeight: 1, letterSpacing: -2 }}>{t.name}</div>
+            <div style={{ display: "flex", fontFamily: "Brygada", fontSize: 54, color: "#e7cf9c", marginTop: 22 }}>{t.line}</div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 26, color: "#d2dbc6" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 26, color: "#d4e1c5" }}>
             <div style={{ width: 48, height: 2, background: "#d1a95e" }} />
             {t.place}
           </div>
@@ -96,10 +96,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/og/[
       width: 1200,
       height: 630,
       fonts: [
-        { name: "Cormorant", data: serifCyr, weight: 600, style: "normal" },
-        { name: "Cormorant", data: serifLat, weight: 600, style: "normal" },
-        { name: "Manrope", data: sansCyr, weight: 500, style: "normal" },
-        { name: "Manrope", data: sansLat, weight: 500, style: "normal" },
+        { name: "Brygada", data: serifCyr, weight: 500, style: "normal" },
+        { name: "Brygada", data: serifLat, weight: 500, style: "normal" },
+        { name: "Onest", data: sansCyr, weight: 500, style: "normal" },
+        { name: "Onest", data: sansLat, weight: 500, style: "normal" },
       ],
       headers: { "Cache-Control": "public, max-age=86400, s-maxage=604800" },
     },
