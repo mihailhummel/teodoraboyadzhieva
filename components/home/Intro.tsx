@@ -44,7 +44,7 @@ export function Intro({ locale }: { locale: Locale }) {
           </p>
           <figure className="mt-8 border-l-2 border-moss-400 pl-6" data-reveal style={delay(200)}>
             <blockquote className="max-w-2xl font-display text-[1.35rem] leading-snug text-forest-800 md:text-[1.5rem]">
-              {about.quote[locale]}
+              {about.highlight[locale]}
             </blockquote>
           </figure>
           <div className="mt-9" data-reveal style={delay(300)}>

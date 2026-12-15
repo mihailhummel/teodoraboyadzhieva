@@ -58,13 +58,13 @@ export function HeaderShell({
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <span>{open ? labels.close : labels.menu}</span>
+            <span className="max-[25rem]:sr-only">{open ? labels.close : labels.menu}</span>
             <span aria-hidden="true" className="relative block h-3 w-7">
               <span
-                className={`absolute left-0 top-0 h-px w-7 bg-current transition-transform duration-500 ${open ? "translate-y-1.5 rotate-[20deg]" : ""}`}
+                className={`absolute top-0 h-px bg-current transition-all duration-500 ${open ? "left-1 w-5 translate-y-1.5 rotate-45" : "left-0 w-7"}`}
               />
               <span
-                className={`absolute bottom-0 right-0 h-px bg-current transition-all duration-500 ${open ? "w-7 -translate-y-1.5 -rotate-[20deg]" : "w-4"}`}
+                className={`absolute bottom-0 h-px bg-current transition-all duration-500 ${open ? "right-1 w-5 -translate-y-1.5 -rotate-45" : "right-0 w-4"}`}
               />
             </span>
           </button>
@@ -72,7 +72,7 @@ export function HeaderShell({
       </header>
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-40 overflow-y-auto bg-forest-900 text-paper transition-[opacity,visibility] duration-500 xl:hidden ${
+        className={`fixed inset-0 z-40 overflow-y-auto overflow-x-hidden overscroll-contain bg-forest-900 text-paper transition-[opacity,visibility] duration-500 xl:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
         data-open={open}

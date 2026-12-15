@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#1c4326" };
 
 export default function AdminRootLayout({ children }: LayoutProps<"/adminpanel">) {
   return (
-    <html lang="bg" className={`${display.variable} ${sans.variable}`}>
+    <html lang="bg" className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-paper-2 text-ink antialiased">
         <Suspense
           fallback={

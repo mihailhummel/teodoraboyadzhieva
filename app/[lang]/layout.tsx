@@ -73,7 +73,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
 
   return (
-    <html lang={htmlLang[lang]} className={`${display.variable} ${sans.variable}`}>
+    <html lang={htmlLang[lang]} className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-paper antialiased">
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}.draw path{stroke-dashoffset:0!important}`}</style>

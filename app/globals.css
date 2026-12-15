@@ -331,11 +331,13 @@
   transition: transform 0.45s var(--ease-out-soft);
 }
 .nav-link:hover,
-.nav-link[aria-current="page"] {
+.nav-link[aria-current="page"],
+.nav-link[data-active="true"] {
   opacity: 1;
 }
 .nav-link:hover::after,
-.nav-link[aria-current="page"]::after {
+.nav-link[aria-current="page"]::after,
+.nav-link[data-active="true"]::after {
   transform: scaleX(1);
   transform-origin: left;
 }

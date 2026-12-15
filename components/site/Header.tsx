@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderShell } from "./HeaderShell";
-import { DesktopNavBase, DesktopNavLive, LangSwitchBase, LangSwitchLive, type NavItem } from "./NavLinks";
+import { DesktopNavBase, DesktopNavLive, LangSwitchBase, LangSwitchLive, MobileNavGroup, type NavItem } from "./NavLinks";
 import { LeafLink } from "@/components/ui/LeafButton";
 import { Fern } from "@/components/ui/botanicals";
 import { href, serviceHref, type Locale } from "@/lib/i18n/config";
@@ -51,25 +51,18 @@ export function Header({ locale, settings }: { locale: Locale; settings: Setting
   const navProps = { items, allLabel: t.nav.allServices, allHref: href(locale, "services") };
 
   const mobileMenu = (
-    <div className="grain relative min-h-full px-6 pb-12 pt-28">
+    <div className="grain relative min-h-full overflow-x-clip px-6 pb-12 pt-28">
       <Fern className="pointer-events-none absolute -right-10 top-24 h-[70vh] w-auto text-sage-300/20" />
       <nav aria-label={t.nav.menu} className="relative">
         <ul className="space-y-1">
           {[{ href: href(locale, "home"), label: t.nav.home }, ...items].map((item, i) => (
             <li key={item.href} className="overflow-hidden">
-              <Link href={item.href} className="mobile-link block py-1.5 font-display text-[2.4rem] leading-tight" style={delay(80 + i * 60)}>
-                {item.label}
-              </Link>
-              {item.children && (
-                <ul className="mb-3 mt-1 grid grid-cols-1 gap-x-4 border-l border-sage-300/25 pl-4 sm:grid-cols-2">
-                  {item.children.map((c) => (
-                    <li key={c.href}>
-                      <Link href={c.href} className="block py-1.5 text-[0.98rem] text-sage-200">
-                        {c.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+              {item.children ? (
+                <MobileNavGroup item={item} allLabel={t.nav.allServices} allHref={href(locale, "services")} style={delay(80 + i * 60)} />
+              ) : (
+                <Link href={item.href} className="mobile-link block py-1.5 font-display text-[2.4rem] leading-tight" style={delay(80 + i * 60)}>
+                  {item.label}
+                </Link>
               )}
             </li>
           ))}

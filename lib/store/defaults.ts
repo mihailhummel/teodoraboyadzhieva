@@ -38,22 +38,11 @@ export const defaultSettings: Settings = {
       bookable: true,
     },
     {
-      id: "couple",
-      name: { bg: "Консултация за двойка", en: "Couples session" },
-      note: {
-        bg: "Среща с двамата партньори. На място в кабинета или онлайн.",
-        en: "A session with both partners. In the office or online.",
-      },
-      price: 35,
-      durationMin: 90,
-      bookable: true,
-    },
-    {
       id: "family",
       name: { bg: "Семейна консултация", en: "Family session" },
       note: {
-        bg: "Работа с родители и деца заедно, като с една система.",
-        en: "Working with parents and children together, as one system.",
+        bg: "За двойки и семейства: среща с партньорите или с родители и деца заедно. На място или онлайн.",
+        en: "For couples and families: a session with both partners or with parents and children together. In person or online.",
       },
       price: 35,
       durationMin: 90,

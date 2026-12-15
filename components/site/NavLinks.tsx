@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { switchLocalePath, type Locale } from "@/lib/i18n/config";
 
 export type NavItem = { href: string; label: string; children?: Array<{ href: string; label: string }> };
@@ -13,36 +13,82 @@ function isActive(current: string | null, href: string) {
   return current === href || current.startsWith(`${href}/`);
 }
 
+function Chevron({ open, className = "" }: { open: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 10 6" className={`transition-transform duration-300 ${open ? "rotate-180" : ""} ${className}`} aria-hidden="true">
+      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+/** Services menu in the header: opens on click only, closes on outside click, Escape or choosing a link. */
+function NavDropdown({ item, active, allLabel, allHref }: { item: NavItem; active: boolean; allLabel: string; allHref: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <li ref={ref} className="relative">
+      <button
+        type="button"
+        className="nav-link inline-flex items-center gap-1.5"
+        data-active={active || open ? "true" : undefined}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {item.label}
+        <Chevron open={open} className="h-1.5 w-2.5" />
+      </button>
+      <div
+        id={id}
+        className={`absolute left-1/2 top-full z-50 w-[40rem] -translate-x-1/2 whitespace-normal pt-5 transition-[opacity,transform,visibility] duration-200 ${
+          open ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"
+        }`}
+      >
+        <div className="leaf-shape-sm grid grid-cols-2 gap-x-8 gap-y-1 bg-paper p-7 text-forest-900 shadow-[0_30px_60px_-20px_rgba(17,48,26,0.35)] ring-1 ring-forest-900/10">
+          {item.children?.map((child) => (
+            <Link
+              key={child.href}
+              href={child.href}
+              onClick={() => setOpen(false)}
+              className="group/item flex items-center gap-3 py-2 font-display text-[1.15rem] leading-tight transition-colors hover:text-moss-500"
+            >
+              <span className="h-px w-0 shrink-0 bg-current transition-all duration-300 group-hover/item:w-4" aria-hidden="true" />
+              {child.label}
+            </Link>
+          ))}
+          <Link href={allHref} onClick={() => setOpen(false)} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-[0.95rem] text-forest-700">
+            {allLabel}
+          </Link>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export function DesktopNavBase({ items, current, allLabel, allHref }: { items: NavItem[]; current: string | null; allLabel: string; allHref: string }) {
   return (
     <ul className="hidden items-center gap-8 whitespace-nowrap xl:flex 2xl:gap-10">
       {items.map((item) =>
         item.children ? (
-          <li key={item.href} className="group relative">
-            <Link href={item.href} className="nav-link inline-flex items-center gap-1.5" aria-current={isActive(current, item.href) ? "page" : undefined} aria-haspopup="true">
-              {item.label}
-              <svg viewBox="0 0 10 6" className="h-1.5 w-2.5 transition-transform duration-300 group-hover:rotate-180" aria-hidden="true">
-                <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-            </Link>
-            <div className="invisible absolute left-1/2 top-full z-50 w-[34rem] -translate-x-1/2 translate-y-3 pt-5 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-              <div className="leaf-shape-sm grid grid-cols-2 gap-x-6 gap-y-1 bg-paper p-6 text-forest-900 shadow-[0_30px_60px_-20px_rgba(17,48,26,0.35)] ring-1 ring-forest-900/5">
-                {item.children.map((child) => (
-                  <Link
-                    key={child.href}
-                    href={child.href}
-                    className="group/item flex items-center gap-3 py-2 font-display text-[1.2rem] leading-tight transition-colors hover:text-moss-500"
-                  >
-                    <span className="h-px w-0 bg-current transition-all duration-300 group-hover/item:w-4" aria-hidden="true" />
-                    {child.label}
-                  </Link>
-                ))}
-                <Link href={allHref} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-[0.95rem] text-forest-700">
-                  {allLabel}
-                </Link>
-              </div>
-            </div>
-          </li>
+          <NavDropdown key={item.href} item={item} active={isActive(current, item.href)} allLabel={allLabel} allHref={allHref} />
         ) : (
           <li key={item.href}>
             <Link href={item.href} className="nav-link" aria-current={isActive(current, item.href) ? "page" : undefined}>
@@ -52,6 +98,43 @@ export function DesktopNavBase({ items, current, allLabel, allHref }: { items: N
         ),
       )}
     </ul>
+  );
+}
+
+/** Mobile menu group: the services list stays closed until the label is tapped. */
+export function MobileNavGroup({ item, allLabel, allHref, style }: { item: NavItem; allLabel: string; allHref: string; style?: CSSProperties }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className="mobile-link flex w-full items-center gap-4 py-1.5 text-left font-display text-[2.4rem] leading-tight"
+        style={style}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {item.label}
+        <Chevron open={open} className="mt-2 h-2.5 w-4 opacity-70" />
+      </button>
+      <div id={id} className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <ul className="overflow-hidden border-l border-sage-300/25 pl-4" inert={!open}>
+          {item.children?.map((c, i) => (
+            <li key={c.href} className={i === 0 ? "pt-1" : ""}>
+              <Link href={c.href} className="block py-1.5 text-[1.02rem] text-sage-200">
+                {c.label}
+              </Link>
+            </li>
+          ))}
+          <li className="pb-3">
+            <Link href={allHref} className="block py-1.5 text-[1.02rem] font-semibold text-paper">
+              {allLabel}
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </>
   );
 }
 

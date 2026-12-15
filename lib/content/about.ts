@@ -21,6 +21,11 @@ export const about = {
     bg: "Трудните събития не изчезват, но могат да се превърнат от нещо, което блокира живота ни, в опит, от който сме се научили да се справяме по-добре.",
     en: "Difficult events do not disappear, but they can turn from something that blocks our life into an experience that taught us to cope better.",
   } as Localized,
+  /** Short line for the home intro, taken from the experience on the old "За мен" page. */
+  highlight: {
+    bg: "Била съм училищен психолог в ПМГ „Нанчо Попович“ в Шумен и специализант в психиатричното отделение на УМБАЛ „Св. Марина“ във Варна.",
+    en: "I have worked as a school psychologist at Nancho Popovich Mathematics High School in Shumen and trained in the psychiatric ward of St. Marina University Hospital in Varna.",
+  } as Localized,
   methods: [
     { bg: "Когнитивно-поведенческа терапия", en: "Cognitive behavioural therapy" },
     { bg: "Позитивна психотерапия", en: "Positive psychotherapy" },

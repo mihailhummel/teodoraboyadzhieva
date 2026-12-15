@@ -71,7 +71,7 @@ export const faq: FaqItem[] = [
 
 export function fillFaq(item: FaqItem, settings: Settings): FaqItem {
   const individual = settings.prices.find((p) => p.id === "individual")?.durationMin ?? 60;
-  const couple = settings.prices.find((p) => p.id === "couple")?.durationMin ?? 90;
+  const couple = settings.prices.find((p) => p.id === "family")?.durationMin ?? 90;
   const fill = (s: string) => s.replace("{individual}", String(individual)).replace("{couple}", String(couple));
   return { q: item.q, a: { bg: fill(item.a.bg), en: fill(item.a.en) } };
 }

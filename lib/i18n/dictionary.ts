@@ -35,10 +35,10 @@ const bg = {
     share: "Сподели",
   },
   home: {
-    eyebrow: "Психолог и психотерапевт в Шумен и онлайн",
+    eyebrow: "Психолог и психотерапевт в Шумен",
     titleA: "Реални решения",
     titleB: "за реален живот",
-    lead: "Пространство, в което можете да спрете, да бъдете чути и да откриете собствения си път през тревожността, тъгата и житейските промени.",
+    lead: "Онлайн и присъствени консултации с деца и възрастни. Професионална помощ при тревожност, паник атаки, депресия, зависимости, поведенчески затруднения и др.",
     ctaPrimary: "Запазете час",
     ctaSecondary: "Как мога да помогна",
     facts: ["Присъствено в Шумен", "Онлайн от всяка точка", "Член на ДПБ № 1526"],
@@ -64,7 +64,7 @@ const bg = {
     faqEyebrow: "Въпроси",
     faqTitle: "Често задавани въпроси",
     faqAll: "Всички въпроси",
-    ctaTitle: "Първата крачка е най-трудната. Можете да я направите днес.",
+    ctaTitle: "Първата крачка е най-трудна. Направете я още днес!",
     ctaText: "Обадете се, пишете ми или запазете час онлайн. Ще ви отговоря възможно най-скоро.",
   },
   areas: [
@@ -272,10 +272,10 @@ const en: Dictionary = {
     share: "Share",
   },
   home: {
-    eyebrow: "Psychologist and psychotherapist in Shumen and online",
+    eyebrow: "Psychologist and psychotherapist in Shumen",
     titleA: "Real solutions",
     titleB: "for real life",
-    lead: "A space where you can pause, be heard and find your own way through anxiety, sadness and the changes life brings.",
+    lead: "Online and in-person sessions for children and adults. Professional help with anxiety, panic attacks, depression, addictions, behavioural difficulties and more.",
     ctaPrimary: "Book a session",
     ctaSecondary: "How I can help",
     facts: ["In person in Shumen", "Online from anywhere", "Member of the SPB, no. 1526"],
@@ -301,7 +301,7 @@ const en: Dictionary = {
     faqEyebrow: "Questions",
     faqTitle: "Frequently asked questions",
     faqAll: "All questions",
-    ctaTitle: "The first step is the hardest. You can take it today.",
+    ctaTitle: "The first step is the hardest. Take it today!",
     ctaText: "Call, write to me or book online. I will get back to you as soon as I can.",
   },
   areas: [

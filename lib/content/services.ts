@@ -130,7 +130,7 @@ export const services: Service[] = [
         "Questions around adoption",
       ],
     },
-    priceId: "couple",
+    priceId: "family",
     seoTitle: { bg: "Консултиране на двойки в Шумен и онлайн", en: "Couples counselling in Shumen and online" },
     seoDescription: {
       bg: "Психолог за двойки в Шумен: ревност, изневяра, конфликти, липса на доверие и близост. Консултации на място и онлайн с Теодора Бояджиева.",

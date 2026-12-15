@@ -44,14 +44,31 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-5 pb-14 pt-28 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-10 lg:pt-24">
         <div className="max-w-2xl">
+          <div className="flex items-start justify-between gap-4">
           <h1 className="text-forest-900">
-            <span className="rise block text-[clamp(2.9rem,5.4vw,5.1rem)] leading-[0.98] tracking-[-0.025em]" style={delay(120)}>
+            <span className="rise block text-[clamp(2.2rem,10.5vw,2.9rem)] lg:text-[clamp(2.9rem,5.4vw,5.1rem)] leading-[0.98] tracking-[-0.025em]" style={delay(120)}>
               {SITE.name[locale]}
             </span>
             <span className="rise mt-5 block text-[clamp(1.25rem,1.75vw,1.7rem)] leading-snug text-moss-500" style={delay(260)}>
               {t.eyebrow}
             </span>
           </h1>
+          {/* Phones: a small portrait beside the name, so the hero fits one screen */}
+          <div className="rise relative mt-2 w-[clamp(6.5rem,27vw,9.5rem)] shrink-0 lg:hidden" style={delay(200)}>
+            <div className="leaf-shape absolute inset-0 translate-x-2 translate-y-2 rotate-[4deg] bg-forest-800" aria-hidden="true" />
+            <div className="leaf-shape relative aspect-[4/5] overflow-hidden bg-paper-2 shadow-[0_20px_40px_-22px_rgba(17,48,26,0.6)]">
+              <Image
+                src={SITE.portrait}
+                alt={locale === "bg" ? "Психолог Теодора Бояджиева" : "Psychologist Teodora Boyadzhieva"}
+                fill
+                preload
+                sizes="(min-width: 1024px) 1px, 160px"
+                className="object-cover object-[50%_22%]"
+                quality={85}
+              />
+            </div>
+          </div>
+          </div>
           <p className="rise mt-6 max-w-[34rem] text-[1.08rem] leading-relaxed text-ink-soft lg:text-[1.15rem]" style={delay(400)}>
             {t.lead}
           </p>
@@ -66,7 +83,7 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
           </div>
         </div>
 
-        <div className="rise relative mx-auto w-[min(78vw,22rem)] lg:mr-6 lg:w-auto" style={delay(300)}>
+        <div className="rise relative mx-auto w-[min(78vw,22rem)] max-lg:hidden lg:mr-6 lg:w-auto" style={delay(300)}>
           <div className="relative aspect-[4/5] lg:h-[min(60svh,34rem)]">
             {/* Green leaf panel tilted behind the photo */}
             <div className="leaf-shape-lg absolute inset-0 translate-x-5 translate-y-4 rotate-[4deg] overflow-hidden bg-forest-800" aria-hidden="true">
@@ -78,7 +95,7 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
                 alt={locale === "bg" ? "Психолог Теодора Бояджиева" : "Psychologist Teodora Boyadzhieva"}
                 fill
                 preload
-                sizes="(min-width: 1024px) 440px, 78vw"
+                sizes="(min-width: 1024px) 440px, 1px"
                 className="object-cover object-[50%_22%]"
                 quality={85}
               />

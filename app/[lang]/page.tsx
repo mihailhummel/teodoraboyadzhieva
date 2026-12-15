@@ -80,7 +80,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <ScrollText
             text={t.home.helpText}
-            className="max-w-5xl font-display text-[1.5rem] leading-[1.35] text-forest-900 md:text-[clamp(1.75rem,2.3vw,2.2rem)] md:leading-[1.3]"
+            className="font-display text-[1.5rem] leading-[1.35] text-forest-900 md:text-[clamp(1.75rem,2.3vw,2.2rem)] md:leading-[1.3]"
           />
         </div>
       </section>
