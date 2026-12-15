@@ -627,16 +627,25 @@ body:has([data-hero="light"]) .site-header[data-scrolled="false"][data-menu="clo
   height: auto;
 }
 
-/* Footer branch: clipped at the footer edge, but rises into the green CTA band when that band ends the page */
+/* Footer branch: see Footer.tsx. --rise is how far the branch reaches up into the band above. */
 .footer-branch {
   --rise: 0rem;
+  --lift: 0rem;
   top: calc(-1 * var(--rise));
 }
+.footer-branch__above {
+  clip-path: inset(0 0 calc(100% - var(--rise)) 0);
+}
+.footer-branch__below {
+  clip-path: inset(var(--rise) 0 0 0);
+}
 .footer-branch__sprig {
-  top: calc(var(--rise) - 8rem);
+  right: -6rem;
+  top: calc(var(--rise) - 2.5rem - var(--lift));
 }
 @media (min-width: 64rem) {
   body:has(main > section.cta-band:last-of-type) .footer-branch {
-    --rise: 12rem;
+    --rise: 14rem;
+    --lift: 3rem;
   }
 }
