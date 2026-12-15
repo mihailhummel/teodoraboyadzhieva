@@ -46,12 +46,12 @@ export const services: Service[] = [
       bg: [
         "Срещите могат да бъдат краткосрочни, от една до няколко, или по-продължителни. Това зависи от целта, която си поставяте и която обсъждаме още на първата среща.",
         "Можете да споделите всичко. Осигурявам пълна дискретност и конфиденциалност и подхождам индивидуално към всеки човек и всяка история.",
-        "В работата си използвам методи на когнитивно-поведенческата терапия, позитивната психотерапия, системната и екзистенциалната терапия, а когато е подходящо, и хипнотерапия. Работя с възрастни, деца и юноши.",
+        "В работата си използвам методи и техники от когнитивно-поведенческата терапия и позитивната психотерапия, а когато е подходящо, и хипнотерапия. Работя с възрастни, деца и юноши, като съобразявам терапевтичния подход с индивидуалните потребности на всеки.",
       ],
       en: [
         "Sessions can be short term, from one to a few meetings, or longer. It depends on the goal you set, which we discuss in our very first meeting.",
         "You can share anything. I guarantee full discretion and confidentiality and approach every person and every story individually.",
-        "I draw on cognitive behavioural therapy, positive psychotherapy, systemic and existential therapy and, where appropriate, hypnotherapy. I work with adults, children and teenagers.",
+        "I use methods and techniques from cognitive behavioural therapy and positive psychotherapy and, where appropriate, hypnotherapy. I work with adults, children and teenagers, adapting the therapeutic approach to each person's needs.",
       ],
     },
     highlight: {

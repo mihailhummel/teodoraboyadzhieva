@@ -92,7 +92,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           </figure>
           <div data-reveal style={delay(100)}>
             <h2 className="display-md text-forest-900">{t.about.methodsTitle}</h2>
-            <ul className="leaf-list mt-6 grid gap-x-8 gap-y-3 text-[1.05rem] text-ink-soft sm:grid-cols-2">
+            <ul className="leaf-list leaf-columns mt-6 text-[1.05rem] text-ink-soft [--leaf-columns-gap:2rem]">
               {about.methods.map((m) => (
                 <li key={m.bg}>{m[lang]}</li>
               ))}

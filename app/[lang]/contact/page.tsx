@@ -76,7 +76,15 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                 {rows.map((r) => (
                   <div key={r.label} className="flex justify-between gap-6 text-[1rem]">
                     <dt className="text-sage-100">{r.label}</dt>
-                    <dd className={r.hours ? "font-semibold tabular-nums text-paper" : "text-sage-300"}>{r.hours || t.contact.closed}</dd>
+                    <dd className={r.hours ? "text-right font-semibold tabular-nums text-paper" : "text-sage-300"}>
+                      {r.hours
+                        ? r.hours.split(", ").map((h) => (
+                            <span key={h} className="block whitespace-nowrap">
+                              {h}
+                            </span>
+                          ))
+                        : t.contact.closed}
+                    </dd>
                   </div>
                 ))}
               </dl>

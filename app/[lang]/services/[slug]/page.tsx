@@ -84,7 +84,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
             {s.list && s.listTitle && (
               <div className="mt-12" data-reveal>
                 <h2 className="display-md text-forest-900">{s.listTitle[lang]}</h2>
-                <ul className="leaf-list mt-7 grid gap-x-10 gap-y-3 text-[1.02rem] leading-relaxed text-ink-soft sm:grid-cols-2">
+                <ul className="leaf-list leaf-columns mt-7 text-[1.02rem] leading-relaxed text-ink-soft">
                   {s.list[lang].map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -98,13 +98,14 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               <Fern className="pointer-events-none absolute -right-6 bottom-0 h-full w-auto text-sage-300/15" seed={13} />
               <p className="relative text-[0.95rem] font-semibold text-sage-300">{t.services.priceFrom}</p>
               <p className="relative mt-2 font-display text-[3rem] leading-none text-honey-soft">
-                {price ? formatPrice(price.price, settings, lang) : <span className="text-[1.7rem]">{t.common.priceOnRequest}</span>}
+                {price ? `${formatPrice(price.price, settings, lang)}*` : <span className="text-[1.7rem]">{t.common.priceOnRequest}</span>}
               </p>
               {price && (
                 <p className="relative mt-3 text-[0.95rem] text-sage-200">
                   {t.services.duration}: {price.durationMin} {t.common.minutes}
                 </p>
               )}
+              {price && <p className="relative mt-4 text-[0.95rem] leading-relaxed text-sage-200">*{t.services.priceVaries}</p>}
               {s.priceNote && <p className="relative mt-4 text-[0.9rem] leading-relaxed text-sage-200">{s.priceNote[lang]}</p>}
               <div className="relative mt-8 flex flex-col gap-5">
                 <LeafAnchor href={bookable ? "#booking" : telHref(settings.contact.phone)} variant="light">

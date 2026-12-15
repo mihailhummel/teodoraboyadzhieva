@@ -2,8 +2,7 @@ import type { Settings } from "@/lib/types";
 
 /**
  * Initial values used until the psychologist saves her own settings from /adminpanel.
- * Prices are converted from the old site (50 лв / 70 лв) to euro, rounded down.
- * Schedule is a starting point outside her hospital hours and should be confirmed.
+ * Prices and working hours as confirmed by the psychologist (December 2026).
  */
 export const defaultSettings: Settings = {
   contact: {
@@ -33,7 +32,7 @@ export const defaultSettings: Settings = {
         bg: "Психологично консултиране или психотерапия за възрастни, деца и юноши. На място или онлайн.",
         en: "Counselling or psychotherapy for adults, children and teenagers. In person or online.",
       },
-      price: 25,
+      price: 40,
       durationMin: 60,
       bookable: true,
     },
@@ -44,7 +43,7 @@ export const defaultSettings: Settings = {
         bg: "За двойки и семейства: среща с партньорите или с родители и деца заедно. На място или онлайн.",
         en: "For couples and families: a session with both partners or with parents and children together. In person or online.",
       },
-      price: 35,
+      price: 70,
       durationMin: 90,
       bookable: true,
     },
@@ -57,11 +56,11 @@ export const defaultSettings: Settings = {
     minNoticeHours: 12,
     horizonDays: 45,
     weekly: {
-      mon: [{ start: "14:00", end: "19:00" }],
-      tue: [{ start: "17:00", end: "20:00" }],
-      wed: [{ start: "17:00", end: "20:00" }],
-      thu: [{ start: "17:00", end: "20:00" }],
-      fri: [{ start: "14:00", end: "19:00" }],
+      mon: [{ start: "13:30", end: "18:00" }],
+      tue: [{ start: "09:00", end: "12:30" }, { start: "16:30", end: "18:00" }],
+      wed: [{ start: "09:00", end: "12:30" }, { start: "16:30", end: "18:00" }],
+      thu: [{ start: "09:00", end: "12:30" }, { start: "16:30", end: "18:00" }],
+      fri: [{ start: "13:30", end: "18:00" }],
       sat: [],
       sun: [],
     },

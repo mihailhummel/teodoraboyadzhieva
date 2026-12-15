@@ -107,7 +107,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
           <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {conditionGroups.map((g, i) => (
               <div key={g.title.bg} data-reveal style={delay((i % 3) * 100)}>
-                <h3 className="border-b border-forest-900/15 pb-3 font-display text-[1.3rem] leading-tight text-forest-900">{g.title[lang]}</h3>
+                <h3 className="flex items-end border-b border-forest-900/15 pb-3 font-display text-[1.3rem] leading-tight text-forest-900 sm:min-h-[calc(2lh+0.75rem)]">{g.title[lang]}</h3>
                 <ul className="leaf-list mt-4 space-y-2 text-[1rem] leading-snug text-ink-soft">
                   {g.items[lang].map((item) => (
                     <li key={item}>{item}</li>

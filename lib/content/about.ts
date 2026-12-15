@@ -8,13 +8,13 @@ export const about = {
   paragraphs: {
     bg: [
       "Занимавам се с психологично консултиране и психотерапия на лични проблеми във всички сфери на човешкия живот и имам дълги години опит в здравеопазването.",
-      "В работата си използвам методи на когнитивно-поведенческата, позитивната, системната семейна и екзистенциалната терапия, както и много консултантски техники, усвоени по време на обучението ми. Практикувам също хипноза и хипнотерапия.",
-      "Провеждам консултации и терапия в Шумен и онлайн, в подкрепа на хора, които преживяват тревожност, паник атаки, депресия, житейски кризи, поведенчески и емоционални затруднения.",
+      "В работата си използвам методи и техники от когнитивно-поведенческата и позитивната психотерапия, както и разнообразни консултативни подходи, усвоени в процеса на професионалното ми обучение. Практикувам също EMDR, хипноза и хипнотерапия.",
+      "Провеждам психологически консултации и терапия в Шумен и онлайн, в подкрепа на хора, които преживяват тревожност, паник атаки, депресия, житейски кризи, поведенчески и емоционални затруднения. Работя също с хора, изправени пред тежки онкологични заболявания, като им оказвам психологическа подкрепа в процеса на диагностициране, лечение и адаптация към предизвикателствата, свързани със заболяването.",
     ],
     en: [
       "I offer psychological counselling and psychotherapy for personal difficulties in every area of life, and I have many years of experience in healthcare.",
-      "I draw on cognitive behavioural, positive, systemic family and existential therapy, along with many counselling techniques gained through my training. I also practise hypnosis and hypnotherapy.",
-      "I see clients in Shumen and online, supporting people who live with anxiety, panic attacks, depression, life crises, and behavioural or emotional difficulties.",
+      "I use methods and techniques from cognitive behavioural and positive psychotherapy, along with a range of counselling approaches gained through my professional training. I also practise EMDR, hypnosis and hypnotherapy.",
+      "I offer psychological counselling and therapy in Shumen and online, supporting people who live with anxiety, panic attacks, depression, life crises, and behavioural or emotional difficulties. I also work with people facing serious oncological illness, offering psychological support through diagnosis, treatment and adapting to the challenges the illness brings.",
     ],
   } as Localized<string[]>,
   quote: {
@@ -27,14 +27,17 @@ export const about = {
     en: "Let us work together to bring balance, confidence and inner resilience into your world.",
   } as Localized,
   methods: [
-    { bg: "Когнитивно-поведенческа терапия", en: "Cognitive behavioural therapy" },
+    { bg: "Когнитивно поведенческа терапия", en: "Cognitive behavioural therapy" },
     { bg: "Позитивна психотерапия", en: "Positive psychotherapy" },
-    { bg: "Системна семейна терапия", en: "Systemic family therapy" },
-    { bg: "Екзистенциална терапия", en: "Existential therapy" },
+    {
+      bg: "EMDR (Eye Movement Desensitization and Reprocessing)",
+      en: "EMDR (Eye Movement Desensitization and Reprocessing)",
+      short: "EMDR",
+    },
     { bg: "Хипноза и хипнотерапия", en: "Hypnosis and hypnotherapy" },
     { bg: "Арт терапия", en: "Art therapy" },
     { bg: "Работа с психосоматика", en: "Psychosomatic work" },
-  ] as Localized[],
+  ] as Array<Localized & { short?: string }>,
   education: [
     {
       title: {
@@ -75,6 +78,16 @@ export const about = {
       place: {
         bg: "Българска асоциация по хипноза и хипнотерапия (БАХХ)",
         en: "Bulgarian Association of Hypnosis and Hypnotherapy",
+      },
+    },
+    {
+      title: {
+        bg: "EMDR (Eye Movement Desensitization and Reprocessing) техника",
+        en: "EMDR (Eye Movement Desensitization and Reprocessing)",
+      },
+      place: {
+        bg: "Обучение при д-р Уди Орен, оторизиран преподавател на EMDR Institute USA",
+        en: "Trained by Dr Udi Oren, authorised trainer of the EMDR Institute USA",
       },
     },
     {

@@ -114,7 +114,13 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
                   {rows.map((r) => (
                     <div key={r.label} className="flex justify-between gap-4 border-b border-sage-300/10 pb-1">
                       <dt>{r.label}</dt>
-                      <dd className="tabular-nums text-paper/90">{r.hours}</dd>
+                      <dd className="text-right tabular-nums text-paper/90">
+                      {r.hours.split(", ").map((h) => (
+                        <span key={h} className="block whitespace-nowrap">
+                          {h}
+                        </span>
+                      ))}
+                      </dd>
                     </div>
                   ))}
                 </dl>

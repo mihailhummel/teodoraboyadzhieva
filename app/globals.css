@@ -443,6 +443,17 @@
 .on-dark .leaf-list > li::before {
   background: var(--color-sage-300);
 }
+/* Two-column leaf list that flows like a newspaper column, so a long item never leaves a gap beside a short one. */
+.leaf-columns > li {
+  break-inside: avoid;
+  padding-bottom: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .leaf-columns {
+    columns: 2;
+    column-gap: var(--leaf-columns-gap, 2.5rem);
+  }
+}
 
 /* ---------- Forms ---------- */
 .field {

@@ -35,7 +35,7 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
   return (
     <section
       data-hero="light"
-      className="relative isolate flex flex-col overflow-hidden bg-paper lg:h-[100svh] lg:min-h-[40rem] lg:max-h-[60rem]"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-paper lg:h-[100svh] lg:min-h-[40rem] lg:max-h-[60rem]"
     >
       {/* Soft light behind the portrait */}
       <div className="absolute -right-[12%] -top-[18%] -z-10 h-[80vh] w-[80vh] rounded-full bg-[radial-gradient(circle,rgba(182,205,163,0.55),transparent_64%)]" />
@@ -108,7 +108,7 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
         </div>
       </div>
 
-      <Marquee items={about.methods.map((m) => m[locale])} label={getDictionary(locale).about.methodsTitle} />
+      <Marquee items={about.methods.map((m) => m.short ?? m[locale])} label={getDictionary(locale).about.methodsTitle} />
     </section>
   );
 }
