@@ -39,16 +39,16 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
   return (
     <footer className="on-dark grain relative isolate overflow-x-clip bg-night text-sage-100">
       {/*
-        The footer branch from the first redesign (right side, dark tone). When the green call-to-action band
-        ends the page, the same branch continues up into it: two copies share one position, each clipped to its
-        own background and tinted for it, so the silhouette runs unbroken across the edge.
+        A small sprig at the left edge (laptops only). When the green call-to-action band ends the page, it grows
+        from that band down into the footer: two copies share one position, each clipped to its own background and
+        tinted for it, so the silhouette runs unbroken across the edge.
       */}
-      <div className="footer-branch pointer-events-none absolute inset-x-0 bottom-0 -z-10" aria-hidden="true">
+      <div className="footer-branch pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden lg:block" aria-hidden="true">
         <div className="footer-branch__above absolute inset-0">
-          <Branch className="footer-branch__sprig absolute w-[38rem] max-w-none rotate-[8deg] text-forest-600/60" />
+          <Branch className="footer-branch__sprig absolute w-[15rem] max-w-none rotate-[16deg] text-forest-600/70" seed={9} leaves={9} />
         </div>
         <div className="footer-branch__below absolute inset-0">
-          <Branch className="footer-branch__sprig absolute w-[38rem] max-w-none rotate-[8deg] text-forest-800/80" />
+          <Branch className="footer-branch__sprig absolute w-[15rem] max-w-none rotate-[16deg] text-forest-800" seed={9} leaves={9} />
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
