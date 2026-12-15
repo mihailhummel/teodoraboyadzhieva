@@ -206,7 +206,7 @@ const bg = {
     timezoneNote: "Часовете са по българско време.",
   },
   footer: {
-    tagline: "Нека работим заедно, за да внесем баланс, увереност и вътрешна устойчивост във вашия свят.",
+    tagline: "Реални решения за реален живот.",
     navTitle: "Навигация",
     servicesTitle: "Услуги",
     contactTitle: "Контакти",
@@ -443,7 +443,7 @@ const en: Dictionary = {
     timezoneNote: "Times are shown in Bulgarian time (EET).",
   },
   footer: {
-    tagline: "Let us work together to bring balance, confidence and inner resilience into your world.",
+    tagline: "Real solutions for real life.",
     navTitle: "Navigation",
     servicesTitle: "Services",
     contactTitle: "Contact",

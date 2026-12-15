@@ -100,7 +100,7 @@ export function Hero({ locale, phone }: { locale: Locale; phone: string }) {
                 quality={85}
               />
             </div>
-            <Branch className="pointer-events-none absolute -left-16 -top-12 w-52 rotate-[-16deg] text-moss-400/45 lg:-left-20 lg:w-60" seed={9} />
+            <Branch className="pointer-events-none absolute -left-16 -top-12 w-52 rotate-[-23deg] text-moss-400/45 lg:-left-20 lg:w-60" seed={9} />
             <div className="absolute -bottom-6 -left-8 lg:-left-16 lg:bottom-10">
               <Seal text={sealText} />
             </div>

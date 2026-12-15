@@ -37,8 +37,11 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
   const c = settings.contact;
   const rows = scheduleRows(settings.booking.weekly, t.weekdays, locale).filter((r) => r.hours);
   return (
-    <footer className="on-dark grain relative isolate overflow-hidden bg-night text-sage-100">
-      <Branch className="pointer-events-none absolute -right-24 -top-10 -z-10 w-[38rem] max-w-none rotate-[8deg] text-forest-800/80" />
+    <footer className="on-dark grain relative isolate overflow-x-clip bg-night text-sage-100">
+      {/* One branch: on laptops it starts in the green call-to-action band above and grows down into the footer */}
+      <div className="footer-branch pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden" aria-hidden="true">
+        <Branch className="footer-branch__sprig absolute -left-12 w-[30rem] max-w-none rotate-[3deg] text-forest-600/70 lg:-left-10 lg:w-[54rem]" seed={21} leaves={18} />
+      </div>
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
         <div className="grid gap-12 border-b border-sage-300/15 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
