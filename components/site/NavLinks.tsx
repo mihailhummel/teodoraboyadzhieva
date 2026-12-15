@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { switchLocalePath, type Locale } from "@/lib/i18n/config";
 
 export type NavItem = { href: string; label: string; children?: Array<{ href: string; label: string }> };
@@ -21,60 +21,27 @@ function Chevron({ open, className = "" }: { open: boolean; className?: string }
   );
 }
 
-/** Services menu in the header: opens on click only, closes on outside click, Escape or choosing a link. */
+/** Services menu in the header: opens on hover or keyboard focus; the label links to the services page. */
 function NavDropdown({ item, active, allLabel, allHref }: { item: NavItem; active: boolean; allLabel: string; allHref: string }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLLIElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return (
-    <li ref={ref} className="relative">
-      <button
-        type="button"
-        className="nav-link inline-flex items-center gap-1.5"
-        data-active={active || open ? "true" : undefined}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-      >
+    <li className="group relative">
+      <Link href={item.href} className="nav-link inline-flex items-center gap-1.5" aria-current={active ? "page" : undefined} aria-haspopup="true">
         {item.label}
-        <Chevron open={open} className="h-1.5 w-2.5" />
-      </button>
-      <div
-        id={id}
-        className={`absolute left-1/2 top-full z-50 w-[40rem] -translate-x-1/2 whitespace-normal pt-5 transition-[opacity,transform,visibility] duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"
-        }`}
-      >
+        <Chevron open={false} className="h-1.5 w-2.5 group-hover:rotate-180 group-focus-within:rotate-180" />
+      </Link>
+      <div className="invisible absolute left-1/2 top-full z-50 w-[40rem] -translate-x-1/2 translate-y-2 whitespace-normal pt-5 opacity-0 transition-[opacity,transform,visibility] duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
         <div className="leaf-shape-sm grid grid-cols-2 gap-x-8 gap-y-1 bg-paper p-7 text-forest-900 shadow-[0_30px_60px_-20px_rgba(17,48,26,0.35)] ring-1 ring-forest-900/10">
           {item.children?.map((child) => (
             <Link
               key={child.href}
               href={child.href}
-              onClick={() => setOpen(false)}
               className="group/item flex items-center gap-3 py-2 font-display text-[1.15rem] leading-tight transition-colors hover:text-moss-500"
             >
               <span className="h-px w-0 shrink-0 bg-current transition-all duration-300 group-hover/item:w-4" aria-hidden="true" />
               {child.label}
             </Link>
           ))}
-          <Link href={allHref} onClick={() => setOpen(false)} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-[0.95rem] text-forest-700">
+          <Link href={allHref} className="vine-link col-span-2 mt-3 border-t border-forest-900/10 pt-4 text-[0.95rem] text-forest-700">
             {allLabel}
           </Link>
         </div>

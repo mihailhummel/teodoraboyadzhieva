@@ -11,7 +11,7 @@ export type ShowcaseItem = { id: string; href: string; title: string; text: stri
  * Mobile: a horizontal, swipeable strip of cards.
  */
 export function ServicesShowcase({ items, moreLabel }: { items: ShowcaseItem[]; moreLabel: string }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   const [shown, setShown] = useState(0);
   const base = useId();
 

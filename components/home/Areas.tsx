@@ -7,7 +7,7 @@ export type AreaItem = { title: string; text: string; href: string; linkLabel: s
 
 /** Editorial accordion of help areas. One item open at a time. */
 export function Areas({ items }: { items: AreaItem[] }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1);
   const base = useId();
   return (
     <ul className="border-t border-forest-900/15">

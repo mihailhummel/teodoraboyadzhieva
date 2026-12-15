@@ -16,7 +16,17 @@ export function CtaBand({ locale, settings }: { locale: Locale; settings: Settin
       <FallingLeaves count={4} />
       <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
         <h2 className="display-lg" data-reveal>
-          {t.home.ctaTitle}
+          {t.home.ctaTitle.split(/(?<=[.!?])\s+/).map((sentence, i) => (
+            <span key={i} className="lg:block">
+              {i > 0 && " "}
+              {sentence.split(" ").map((word, j) => (
+                <span key={j}>
+                  {j > 0 && " "}
+                  {word.includes("-") ? <span className="whitespace-nowrap">{word}</span> : word}
+                </span>
+              ))}
+            </span>
+          ))}
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-[1.1rem] leading-relaxed text-sage-100" data-reveal style={delay(100)}>
           {t.home.ctaText}
