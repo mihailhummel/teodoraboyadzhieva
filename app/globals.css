@@ -627,25 +627,17 @@ body:has([data-hero="light"]) .site-header[data-scrolled="false"][data-menu="clo
   height: auto;
 }
 
-/* Footer branch: see Footer.tsx. --rise is how far the branch reaches up into the band above. */
+/* Footer branch: see Footer.tsx. The clip box reaches 12rem up into the CTA band above the footer. */
 .footer-branch {
-  --rise: 0rem;
-  --lift: 0rem;
-  top: calc(-1 * var(--rise));
-}
-.footer-branch__above {
-  clip-path: inset(0 0 calc(100% - var(--rise)) 0);
-}
-.footer-branch__below {
-  clip-path: inset(var(--rise) 0 0 0);
+  display: none;
+  top: -12rem;
 }
 .footer-branch__sprig {
-  left: -1.5rem;
-  top: calc(var(--rise) - 2rem - var(--lift));
+  left: -3rem;
+  top: 4.6rem;
 }
 @media (min-width: 64rem) {
   body:has(main > section.cta-band:last-of-type) .footer-branch {
-    --rise: 6rem;
-    --lift: 3.5rem;
+    display: block;
   }
 }

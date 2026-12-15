@@ -39,17 +39,12 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
   return (
     <footer className="on-dark grain relative isolate overflow-x-clip bg-night text-sage-100">
       {/*
-        A small sprig at the left edge (laptops only). When the green call-to-action band ends the page, it grows
-        from that band down into the footer: two copies share one position, each clipped to its own background and
-        tinted for it, so the silhouette runs unbroken across the edge.
+        A leafy sprig that grows out of the green call-to-action band, sweeps along its lower-left corner and ends in
+        the footer's top margin. Shown only on laptops and only when that band ends the page (see globals.css).
+        One translucent colour, so the same leaves read correctly on both backgrounds.
       */}
-      <div className="footer-branch pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden lg:block" aria-hidden="true">
-        <div className="footer-branch__above absolute inset-0">
-          <Branch className="footer-branch__sprig absolute w-[15rem] max-w-none rotate-[16deg] text-forest-600/70" seed={9} leaves={9} />
-        </div>
-        <div className="footer-branch__below absolute inset-0">
-          <Branch className="footer-branch__sprig absolute w-[15rem] max-w-none rotate-[16deg] text-forest-800" seed={9} leaves={9} />
-        </div>
+      <div className="footer-branch pointer-events-none absolute inset-x-0 bottom-0 -z-10 overflow-hidden" aria-hidden="true">
+        <Branch className="footer-branch__sprig absolute w-[28rem] max-w-none rotate-[6deg] text-forest-600/65" seed={4} leaves={18} />
       </div>
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
         <div className="grid gap-12 border-b border-sage-300/15 pb-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
