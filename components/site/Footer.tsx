@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/site/Analytics";
 import { href, serviceHref, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { services } from "@/lib/content/services";
@@ -135,9 +136,12 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
           <p>
             © {year} {SITE.fullName[locale]}. {t.footer.rights}
           </p>
-          <Link href={href(locale, "privacy")} className="transition-colors hover:text-paper">
-            {t.footer.privacy}
-          </Link>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href={href(locale, "privacy")} className="transition-colors hover:text-paper">
+              {t.footer.privacy}
+            </Link>
+            <CookieSettingsButton label={t.consent.settings} className="cursor-pointer transition-colors hover:text-paper" />
+          </div>
         </div>
       </div>
     </footer>

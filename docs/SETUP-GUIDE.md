@@ -819,7 +819,28 @@ After a few days, Search Console → **Pages** shows what is indexed. "Alternate
 tag" and "Excluded by noindex" entries are normal (they are the `/bg` and English copies without a
 translation).
 
-### 13.2 Google Business Profile (most important for "психолог Шумен")
+### 13.1a Google Analytics (through Tag Manager)
+
+The site loads Google Tag Manager container `GTM-56M58S59` (set in `lib/site.ts`; `NEXT_PUBLIC_GTM_ID` in
+Vercel overrides it), and only after the visitor presses „Разрешавам“ in the cookie prompt. Nothing from
+Google loads before that, in development, or on preview deployments. Visitors can change their choice with
+the „Бисквитки“ link in the footer; the privacy policy describes it.
+
+What has to exist on Google's side, in the practice account:
+
+1. <https://analytics.google.com> → create a **GA4 property** (time zone Bulgaria, currency EUR) → **Web**
+   data stream for the domain. Copy the **Measurement ID** (`G-XXXXXXXXXX`).
+2. In the stream, keep **Enhanced measurement** on, including **Page changes based on browser history
+   events**: the site changes pages without full reloads, and this is what counts those page views.
+3. <https://tagmanager.google.com> → container `GTM-56M58S59` → **Tags → New → Google Tag** → Tag ID = the
+   Measurement ID → trigger **Initialization: All Pages** → Save → **Submit / Publish**. Nothing is measured
+   until the container is published.
+4. GA4 **Admin → Data collection and modification → Data retention**: 14 months. **Google signals**: off.
+   No link to Google Ads. These keep the setup in line with the privacy policy ("not used for advertising").
+5. Check: open the live site in a private window → „Разрешавам“ → GA4 **Reports → Realtime** shows you
+   within a minute. Tag Manager's **Preview** mode works too, after allowing in the prompt.
+
+ (most important for "психолог Шумен")
 
 1. <https://business.google.com> in the practice account. First search Google Maps for her name: if a profile
    already exists (created by her or by Google), don't make a second one. Request access to it with the

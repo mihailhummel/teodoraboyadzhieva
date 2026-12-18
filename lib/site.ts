@@ -11,6 +11,9 @@ export const SITE_URL = (
     : "http://localhost:3000")
 ).replace(/\/+$/, "");
 
+/** Google Tag Manager container (Google Analytics runs inside it). */
+export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-56M58S59";
+
 /**
  * Only the production deployment may be indexed. Vercel preview deployments (every branch and
  * pull request gets its own address) would otherwise show up in Google as copies of the site.

@@ -11,7 +11,8 @@ import { getSettings } from "@/lib/store/settings";
 import { isLocale, locales, htmlLang } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { businessJsonLd, websiteJsonLd } from "@/lib/seo";
-import { SITE, SITE_URL } from "@/lib/site";
+import { GTM_ID, INDEXABLE, SITE, SITE_URL } from "@/lib/site";
+import { Analytics } from "@/components/site/Analytics";
 
 const display = Brygada_1918({
   subsets: ["latin", "cyrillic"],
@@ -88,6 +89,8 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
         <main id="main">{children}</main>
         <Footer locale={lang} settings={settings} year={year} />
         <RevealObserver />
+        {/* Only on the real site: not in development or on preview deployments. */}
+        {process.env.NODE_ENV === "production" && INDEXABLE && GTM_ID && <Analytics gtmId={GTM_ID} locale={lang} />}
         <JsonLd data={[businessJsonLd(settings, lang), websiteJsonLd(lang)]} />
       </body>
     </html>

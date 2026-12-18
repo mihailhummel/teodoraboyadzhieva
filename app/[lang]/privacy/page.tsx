@@ -51,7 +51,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
           </p>
           <div className="prose-leaf mt-8">
             {privacySections.map((s) => (
-              <section key={s.title.bg}>
+              <section key={s.title.bg} id={s.id} className={s.id ? "scroll-mt-28" : undefined}>
                 <h2>{s.title[lang]}</h2>
                 {s.paragraphs[lang].map((p, i) => (
                   <p key={i} className="mt-4">

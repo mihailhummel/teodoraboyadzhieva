@@ -216,6 +216,14 @@ const bg = {
     emergency:
       "При спешна ситуация или мисли за самонараняване се обадете на 112 или потърсете най-близкото спешно отделение.",
   },
+  consent: {
+    text: "Сайтът използва Google Analytics, за да разбере кои страници са полезни. Данните са обобщени и не се използват за реклама. Разрешавате ли?",
+    accept: "Разрешавам",
+    decline: "Отказвам",
+    more: "Повече за бисквитките",
+    moreHref: "/poveritelnost#biskvitki",
+    settings: "Бисквитки",
+  },
   notFound: {
     title: "Тази страница не съществува",
     text: "Може би адресът е променен или е въведен грешно. Ето няколко места, откъдето да продължите.",
@@ -452,6 +460,14 @@ const en: Dictionary = {
     privacy: "Privacy",
     rights: "All rights reserved.",
     emergency: "In an emergency or if you have thoughts of harming yourself, call 112 or go to the nearest emergency department.",
+  },
+  consent: {
+    text: "This website uses Google Analytics to understand which pages are useful. The data is aggregated and never used for advertising. Do you allow it?",
+    accept: "Allow",
+    decline: "Decline",
+    more: "More about cookies",
+    moreHref: "/en/privacy#biskvitki",
+    settings: "Cookie settings",
   },
   notFound: {
     title: "This page does not exist",

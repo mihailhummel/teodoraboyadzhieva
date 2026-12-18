@@ -1,8 +1,8 @@
 import type { Localized } from "@/lib/types";
 
-type Section = { title: Localized; paragraphs: Localized<string[]> };
+type Section = { id?: string; title: Localized; paragraphs: Localized<string[]> };
 
-export const privacyUpdated = "2026-12-07";
+export const privacyUpdated = "2026-12-18";
 
 /** {controller}, {address}, {email}, {phone} are filled from settings when rendering. */
 export const privacySections: Section[] = [
@@ -53,11 +53,11 @@ export const privacySections: Section[] = [
     title: { bg: "Кой друг има достъп", en: "Who else has access" },
     paragraphs: {
       bg: [
-        "Използвам доверени доставчици, които обработват данни от мое име: Google (Google Календар, за управление на часовете), доставчик на имейл услуги за изпращане на потвърждения и доставчик на хостинг за сайта. Те имат достъп само до необходимото, за да предоставят услугата, и са обвързани с договор и с изискванията на ОРЗД.",
+        "Използвам доверени доставчици, които обработват данни от мое име: Google (Google Календар, за управление на часовете, и Google Analytics, само ако сте го разрешили), доставчик на имейл услуги за изпращане на потвърждения и доставчик на хостинг за сайта. Те имат достъп само до необходимото, за да предоставят услугата, и са обвързани с договор и с изискванията на ОРЗД.",
         "Картата на страницата „Контакти“ се зарежда от OpenStreetMap. При зареждането ѝ IP адресът ви става известен на техните сървъри.",
       ],
       en: [
-        "I use trusted providers who process data on my behalf: Google (Google Calendar, to manage appointments), an email delivery provider for confirmations and the website hosting provider. They only access what they need to provide the service and are bound by contract and by GDPR.",
+        "I use trusted providers who process data on my behalf: Google (Google Calendar, to manage appointments, and Google Analytics, only if you allowed it), an email delivery provider for confirmations and the website hosting provider. They only access what they need to provide the service and are bound by contract and by GDPR.",
         "The map on the Contact page is loaded from OpenStreetMap. When it loads, your IP address becomes known to their servers.",
       ],
     },
@@ -87,13 +87,18 @@ export const privacySections: Section[] = [
     },
   },
   {
-    title: { bg: "Бисквитки", en: "Cookies" },
+    id: "biskvitki",
+    title: { bg: "Бисквитки и статистика", en: "Cookies and statistics" },
     paragraphs: {
       bg: [
-        "Сайтът не използва рекламни или проследяващи бисквитки и не следи поведението ви. Използва се само техническа бисквитка за вход в администраторския панел, която не засяга посетителите.",
+        "Сайтът не използва рекламни бисквитки. Техническа бисквитка се използва само за вход в администраторския панел и не засяга посетителите.",
+        "Ако разрешите, сайтът използва Google Analytics (Google Ireland Limited) чрез Google Tag Manager, за да брои посещенията и да покаже кои страници са полезни. Google Analytics поставя бисквитки (_ga и подобни), които се пазят до 2 години. Данните са обобщени, не се използват за реклама и не съдържат нищо, което въвеждате във формите за запазване на час или за контакт. Без вашето съгласие нищо от Google Analytics не се зарежда.",
+        "Изборът ви се пази във вашия браузър. Можете да го промените по всяко време от връзката „Бисквитки“ в долната част на всяка страница; при отказ бисквитките на Google Analytics се изтриват.",
       ],
       en: [
-        "This website does not use advertising or tracking cookies and does not monitor your behaviour. The only cookie is a technical one for signing in to the admin panel, which does not affect visitors.",
+        "This website does not use advertising cookies. A technical cookie is used only for signing in to the admin panel and does not affect visitors.",
+        "If you allow it, the website uses Google Analytics (Google Ireland Limited) through Google Tag Manager to count visits and see which pages are useful. Google Analytics sets cookies (_ga and similar) that are kept for up to 2 years. The data is aggregated, never used for advertising and contains nothing you enter in the booking or contact forms. Without your consent nothing from Google Analytics is loaded.",
+        "Your choice is stored in your browser. You can change it at any time with the \u201cCookie settings\u201d link at the bottom of every page; if you decline, the Google Analytics cookies are deleted.",
       ],
     },
   },
