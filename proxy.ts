@@ -12,8 +12,28 @@ function redirect(request: NextRequest, pathname: string, status: 307 | 308 = 30
   return NextResponse.redirect(url, status);
 }
 
+const canonicalHost = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host : "";
+  } catch {
+    return "";
+  }
+})();
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Once the site has its own domain, the production *.vercel.app address forwards to it,
+  // so search engines see one site instead of two copies.
+  const host = request.headers.get("host") ?? "";
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    canonicalHost &&
+    host !== canonicalHost &&
+    host.endsWith(".vercel.app")
+  ) {
+    return NextResponse.redirect(`${process.env.NEXT_PUBLIC_SITE_URL!.replace(/\/+$/, "")}${pathname}${request.nextUrl.search}`, 308);
+  }
 
   // Admin panel: optimistic check only. Every admin page and action verifies the session itself.
   if (pathname === "/adminpanel" || pathname.startsWith("/adminpanel/")) {

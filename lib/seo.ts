@@ -11,6 +11,20 @@ export function ogImageUrl(locale: Locale): string {
   return absoluteUrl(`/api/og/${locale}`);
 }
 
+/** Stock photos are requested at the 1200x630 size social networks and search use for previews. */
+export function shareImage(image: { url: string; alt: string; width?: number; height?: number }) {
+  try {
+    const u = new URL(image.url);
+    if (u.hostname === "images.pexels.com" || u.hostname === "images.unsplash.com") {
+      u.searchParams.set("w", "1200");
+      u.searchParams.set("h", "630");
+      u.searchParams.set("fit", "crop");
+      return { ...image, url: u.toString(), width: 1200, height: 630 };
+    }
+  } catch {}
+  return image;
+}
+
 /** Builds complete metadata: title, description, canonical, hreflang, Open Graph and Twitter. */
 export function buildMetadata(opts: {
   locale: Locale;
@@ -26,12 +40,14 @@ export function buildMetadata(opts: {
   noindex?: boolean;
 }): Metadata {
   const dict = getDictionary(opts.locale);
-  const fullTitle = opts.absoluteTitle ? opts.title : `${opts.title} | ${dict.meta.titleSuffix}`;
+  const suffixed = `${opts.title} | ${dict.meta.titleSuffix}`;
+  // Search results cut titles at roughly 60 characters: drop the name suffix rather than lose the topic.
+  const fullTitle = opts.absoluteTitle || suffixed.length > 65 ? opts.title : suffixed;
   const languages: Record<string, string> = {};
   if (opts.alternates?.bg) languages["bg-BG"] = absoluteUrl(opts.alternates.bg);
   if (opts.alternates?.en) languages["en"] = absoluteUrl(opts.alternates.en);
   if (opts.alternates?.bg) languages["x-default"] = absoluteUrl(opts.alternates.bg);
-  const image = opts.image ?? { url: ogImageUrl(opts.locale), alt: SITE.brand[opts.locale], width: 1200, height: 630 };
+  const image = opts.image ? shareImage(opts.image) : { url: ogImageUrl(opts.locale), alt: SITE.brand[opts.locale], width: 1200, height: 630 };
 
   return {
     title: { absolute: fullTitle },
@@ -135,6 +151,7 @@ export function businessJsonLd(settings: Settings, locale: Locale) {
       "Psychological counselling",
       "Cognitive behavioural therapy",
       "Hypnotherapy",
+      "EMDR",
       "Family therapy",
       "Anxiety",
       "Depression",

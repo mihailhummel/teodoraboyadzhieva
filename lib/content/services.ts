@@ -60,8 +60,8 @@ export const services: Service[] = [
     },
     priceId: "individual",
     seoTitle: {
-      bg: "Индивидуална психотерапия и консултиране в Шумен",
-      en: "Individual therapy and counselling in Shumen",
+      bg: "Индивидуална терапия и консултиране, Шумен",
+      en: "Individual therapy and counselling, Shumen",
     },
     seoDescription: {
       bg: "Индивидуални консултации и психотерапия при тревожност, паник атаки, депресия, стрес и житейски кризи. Психолог Теодора Бояджиева, Шумен и онлайн.",
@@ -189,7 +189,7 @@ export const services: Service[] = [
       ],
     },
     priceId: "family",
-    seoTitle: { bg: "Семеен психолог в Шумен: деца и родители", en: "Family therapy in Shumen: children and parents" },
+    seoTitle: { bg: "Семеен психолог в Шумен: деца и родители", en: "Family therapy in Shumen: children, parents" },
     seoDescription: {
       bg: "Семейно консултиране в Шумен по системния подход: конфликти, възпитание на деца, трудни преходи и следродилна депресия. Теодора Бояджиева.",
       en: "Systemic family counselling in Shumen: conflict, parenting, difficult transitions and postnatal depression. Teodora Boyadzhieva.",

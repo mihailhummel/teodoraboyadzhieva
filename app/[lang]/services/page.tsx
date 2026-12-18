@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
   if (!isLocale(lang)) return {};
   return buildMetadata({
     locale: lang,
-    title: lang === "bg" ? "Услуги и цени: психотерапия, консултиране, хипнотерапия" : "Services and fees: therapy, counselling, hypnotherapy",
+    title: lang === "bg" ? "Услуги и цени: психотерапия и хипнотерапия" : "Services and fees: therapy and hypnotherapy",
     description:
       lang === "bg"
         ? "Индивидуална психотерапия, консултиране на двойки и семейства, детски психолог, онлайн консултации, хипнотерапия и тренинги в Шумен. Цени и записване."

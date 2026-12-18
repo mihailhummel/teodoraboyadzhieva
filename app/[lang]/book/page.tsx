@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/book">): P
   if (!isLocale(lang)) return {};
   return buildMetadata({
     locale: lang,
-    title: lang === "bg" ? "Запазете час при психолог в Шумен онлайн" : "Book a session with a psychologist in Shumen",
+    title: lang === "bg" ? "Запазете час при психолог в Шумен онлайн" : "Book a psychologist in Shumen online",
     description:
       lang === "bg"
         ? "Изберете вид консултация, ден и свободен час. Записването отнема минута, а потвърждението идва веднага по имейл. Присъствено в Шумен или онлайн."

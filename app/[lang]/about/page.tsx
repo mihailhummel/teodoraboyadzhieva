@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   if (!isLocale(lang)) return {};
   return buildMetadata({
     locale: lang,
-    title: lang === "bg" ? "За мен: психолог и психотерапевт в Шумен" : "About me: psychologist and psychotherapist in Shumen",
+    title: lang === "bg" ? "За мен: психолог и психотерапевт в Шумен" : "About me: psychologist in Shumen",
     description:
       lang === "bg"
         ? "Теодора Бояджиева е психолог-консултант, психотерапевт и хипнотерапевт в Шумен. Образование, квалификации, опит и подходи в работата."

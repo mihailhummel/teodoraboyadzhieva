@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/faq">): Pr
   const t = getDictionary(lang);
   return buildMetadata({
     locale: lang,
-    title: lang === "bg" ? "Въпроси за психотерапията и първата среща" : "Questions about therapy and the first session",
+    title: lang === "bg" ? "Въпроси за психотерапията и първата среща" : "FAQ: therapy and the first session",
     description: t.faqPage.lead,
     path: href(lang, "faq"),
     alternates: pageAlternates("faq"),

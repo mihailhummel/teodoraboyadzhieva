@@ -240,7 +240,7 @@ export type Dictionary = typeof bg;
 
 const en: Dictionary = {
   meta: {
-    homeTitle: "Psychologist in Shumen | Teodora Boyadzhieva, psychotherapist and hypnotherapist",
+    homeTitle: "Psychologist in Shumen | Teodora Boyadzhieva, psychotherapist",
     homeDescription:
       "Psychologist and psychotherapist in Shumen, Bulgaria and online. Help with anxiety, panic attacks, depression, life crises, relationships and children. Book online.",
     titleSuffix: "Teodora Boyadzhieva",

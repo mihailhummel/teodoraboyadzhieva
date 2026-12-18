@@ -734,6 +734,22 @@ Tick each line.
 3. **Sitemaps** → enter `sitemap.xml` → **Submit**.
 4. **URL Inspection** → paste the home page address → **Request indexing**. Repeat for `/uslugi` and `/za-men`.
 
+What the site already does for search engines, so you don't need to:
+
+- `robots.txt` and `sitemap.xml` are generated automatically. New articles appear in the sitemap the moment
+  they are published; deleted ones disappear.
+- Every page has its own title, description, canonical address, Bulgarian/English language links (hreflang),
+  social preview tags and image, and structured data for Google (practice, person, services, articles,
+  FAQ, breadcrumbs).
+- The admin panel, the API and 404 pages are excluded from indexing.
+- Vercel preview deployments (every branch has its own address) are blocked from indexing.
+- Once `NEXT_PUBLIC_SITE_URL` is the real domain, the `teodoraboyadzhieva.vercel.app` address forwards
+  every visitor and crawler to it, so Google sees one site, not two copies.
+
+After a few days, Search Console → **Pages** shows what is indexed. "Alternate page with proper canonical
+tag" and "Excluded by noindex" entries are normal (they are the `/bg` and English copies without a
+translation).
+
 ### 13.2 Google Business Profile (most important for "психолог Шумен")
 
 1. <https://business.google.com> as Teodora. If a profile already exists for her, claim it; otherwise create one.

@@ -2,10 +2,13 @@ import type { MetadataRoute } from "next";
 import { href, locales, serviceHref, articleHref, type PageKey, type ServiceId } from "@/lib/i18n/config";
 import { services } from "@/lib/content/services";
 import { getPublishedArticles, hasTranslation } from "@/lib/store/articles";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl as absolute, SITE_URL } from "@/lib/site";
+
+/** Same form as the canonical tags on the pages: the home page has no trailing slash. */
+const absoluteUrl = (path: string) => (path === "/" ? SITE_URL : absolute(path));
 
 /** Date of the last content update of the static pages. */
-const SITE_UPDATED = "2026-12-07";
+const SITE_UPDATED = "2026-12-18";
 
 const pages: Array<{ key: PageKey; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }> = [
   { key: "home", priority: 1, changeFrequency: "weekly" },
