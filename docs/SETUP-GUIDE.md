@@ -1,0 +1,885 @@
+# Complete setup guide: Теодора Бояджиева website
+
+This guide takes the site from "code on GitHub" to "a live site where people book sessions and Teodora gets
+them in her calendar and inbox". Follow the parts in order. Every step says what you need, what to click,
+and how to check that it worked.
+
+Google, Vercel, Resend and Supabase change their menus from time to time. If a button has moved, look for
+the same words nearby; the order of the steps stays the same.
+
+## Contents
+
+- [Part 0. The big picture](#part-0-the-big-picture)
+- [Part 1. Prepare: decisions, accounts, a password manager](#part-1-prepare)
+- [Part 2. Domain](#part-2-domain)
+- [Part 3. Vercel (hosting)](#part-3-vercel-hosting)
+- [Part 4. How the booking system works](#part-4-how-the-booking-system-works)
+- [Part 5. Google Calendar connection](#part-5-google-calendar-connection)
+- [Part 6. Preparing Teodora's Google Calendar](#part-6-preparing-teodoras-google-calendar)
+- [Part 7. Emails with Resend](#part-7-emails-with-resend)
+- [Part 8. Supabase (database and image storage)](#part-8-supabase)
+- [Part 9. Admin password](#part-9-admin-password)
+- [Part 10. All environment variables in Vercel](#part-10-all-environment-variables-in-vercel)
+- [Part 11. Booking settings in the admin panel](#part-11-booking-settings-in-the-admin-panel)
+- [Part 12. Full test before launch](#part-12-full-test-before-launch)
+- [Part 13. Going live: Google Search, Business Profile, old site](#part-13-going-live)
+- [Part 14. Teodora's manual: daily use](#part-14-teodoras-manual)
+- [Part 15. Troubleshooting](#part-15-troubleshooting)
+- [Part 16. Maintenance, security and costs](#part-16-maintenance-security-and-costs)
+- [Part 17. Suggestions for later](#part-17-suggestions-for-later)
+- [Appendix: full checklist](#appendix-full-checklist)
+
+---
+
+## Part 0. The big picture
+
+### What the site needs to work
+
+| Piece | What it does | Service | Cost |
+| --- | --- | --- | --- |
+| Code | The site itself | GitHub (`mihailhummel/teodoraboyadzhieva`, branch `main`) | free |
+| Hosting | Runs the site, rebuilds on every push to `main` | Vercel | Pro about $20/month |
+| Domain | `yourdomain.bg` | a registrar | 15 to 40 €/year |
+| Calendar | Shows free hours, receives each booking | Google Calendar + Google Cloud | free |
+| Emails | Confirmations, notifications, auto-replies | Resend | free up to 3,000/month |
+| Database | Stores bookings, messages, articles, images, settings | Supabase | free (Pro $25/month optional) |
+
+### What still has to be built
+
+**The Supabase connection is not built yet** (see Part 8). Today the site saves bookings, messages,
+articles, images and admin settings as files in a `data` folder. That works on a computer, but Vercel
+does not allow a site to write files. Until Supabase is connected, the live site behaves like this:
+
+| Feature | On the live Vercel site today |
+| --- | --- |
+| Pages, prices, hours, texts | Work (they come from the code) |
+| Booking calendar (seeing free hours) | Works |
+| Making a booking | The Google Calendar event is created, then saving fails: the visitor sees an error and **no emails are sent** |
+| Contact form | With Resend: Teodora gets the email, the admin archive copy is lost. Without Resend: the visitor sees "sent" but **nothing arrives** |
+| Admin: writing articles, uploading images, changing settings | Fails with „Сървърът не позволява запис на файлове“ |
+
+So: do Parts 1 to 7 and 9 now; announce the site only after Part 8 is finished and Part 12 passes.
+
+### Recommended order and time needed
+
+| Part | Who needs to be there | Time |
+| --- | --- | --- |
+| 1 Prepare | you + Teodora (decisions) | 30 min |
+| 2 Domain | you (her payment details or yours) | 15 min + waiting |
+| 3 Vercel | you | 20 min |
+| 5 + 6 Google | you, signed in as Teodora; her phone for 2-step verification | 45 min |
+| 7 Resend | you | 20 min + DNS waiting |
+| 8 Supabase | you (account), then me (code) | 15 min + one work session |
+| 9, 10 Passwords and variables | you | 20 min |
+| 11 Booking settings | you + Teodora | 20 min |
+| 12 Test | you, with your own phone and email | 45 min |
+| 13 Going live | you, signed in as Teodora | 1 hour |
+
+---
+
+## Part 1. Prepare
+
+### 1.1 Decisions to make with Teodora
+
+Write the answers down; later steps use them.
+
+1. **Domain name.** Ideas: `teodoraboyadzhieva.bg`, `psiholog-shumen.bg`, `teodorapsychology.bg`. Short,
+   easy to say on the phone, no hyphens if possible. `.bg` is ideal for a local practice; `.com` is cheaper.
+2. **Account ownership.** Recommended: all accounts belong to Teodora (created with her Google account or
+   her email), and you are added as a member/admin. If you ever stop working together, she keeps everything.
+3. **Notification email.** Where she wants "new booking" and "new message" emails: her Gmail (recommended,
+   because it is the same account as her calendar) or the Yahoo address shown on the site.
+4. **Public email on the site.** Currently `teodora.boyadzhieva@yahoo.com`. Keep it, or switch to Gmail or to
+   an address on the new domain.
+5. **Online sessions.** How clients get the video link. Today the confirmation email says she will send the
+   link before the session, so she has to send it by hand (Viber, email). See suggestion 1 in Part 17.
+6. **Booking rules** (Part 11): how many hours in advance people must book (now 12), how far ahead (now 45
+   days), whether to allow half-hour start times, breaks between sessions.
+7. **Cancellation policy.** What should clients do to cancel? Currently: call as early as possible. This is
+   written in the confirmation email and in the FAQ.
+
+### 1.2 Accounts you will create or use
+
+| Account | Created with | Used for |
+| --- | --- | --- |
+| Google (her existing account) | her Gmail | Calendar, Google Cloud, Search Console, Business Profile |
+| Domain registrar | her email | domain, DNS records |
+| Vercel | already exists (yours) | hosting; add her as a member or transfer the project |
+| Resend | her email or yours | emails |
+| Supabase | her Google account or yours | database |
+
+### 1.3 A password manager
+
+You will produce several secrets: a Google key file, API keys, a database password, the admin password.
+Store them in one place both of you can reach (Bitwarden is free and supports sharing; 1Password also works).
+**Never** send them over Viber, Messenger or plain email, and never put them in the code or in git.
+
+### 1.4 Signing in to her Google account
+
+- Ask her to be reachable by phone while you set up Google: new sign-ins trigger "Is it you trying to sign
+  in?" prompts and codes.
+- Use a separate browser profile (Chrome: profile icon → Add) for her account, so you don't mix it with yours.
+- When finished, sign out of her account in that profile, or remove the profile.
+
+---
+
+## Part 2. Domain
+
+1. Check availability and buy it:
+   - `.bg`: Bulgarian registrars such as icn.bg, superhosting.bg, home.bg. A `.bg` domain may require the
+     owner's details (name, address); use Teodora's.
+   - `.com` / `.eu`: Cloudflare Registrar (cheapest, no markup), Porkbun or Namecheap.
+2. Turn on auto-renewal and use a card that won't expire soon. A lapsed domain takes the site and the emails
+   down.
+3. Find the **DNS management** page at the registrar (often "DNS", "Зона", "DNS записи"). You will add
+   records there in Parts 3 and 7.
+4. Do not buy hosting, email packages or "website builders" the registrar offers. Hosting is Vercel.
+
+---
+
+## Part 3. Vercel (hosting)
+
+### 3.1 Check the project
+
+1. Sign in at <https://vercel.com> → open the `teodoraboyadzhieva` project.
+2. **Settings → Git**: the connected repository is `mihailhummel/teodoraboyadzhieva` and the
+   **Production Branch** is `main`. Every push to `main` now updates the live site.
+3. **Deployments**: the latest deployment of `main` should be **Ready**.
+
+### 3.2 Plan
+
+Vercel's free **Hobby** plan is for personal, non-commercial use. A private practice is commercial, so
+upgrade to **Pro** (about $20/month) before launch: **Settings → Billing**. Pro also allows adding
+Teodora as a team member.
+
+### 3.3 Add the domain
+
+1. **Settings → Domains → Add Domain** → type `yourdomain.bg` → Add. Then also add `www.yourdomain.bg`.
+2. Vercel suggests redirecting one to the other. Choose the bare domain (`yourdomain.bg`) as the main one and
+   let `www` redirect to it.
+3. Vercel shows the DNS records needed, typically:
+   - `A` record, name `@` (the bare domain), value `76.76.21.21`
+   - `CNAME` record, name `www`, value `cname.vercel-dns.com`
+   Use exactly the values **Vercel shows you**, they may differ.
+4. At the registrar's DNS page, add those records. Delete any old `A` record for `@` or `CNAME` for `www`
+   that points somewhere else (often the registrar's parking page).
+5. Back in Vercel, wait until both domains show **Valid Configuration** (minutes to a few hours). Vercel
+   issues the HTTPS certificate automatically.
+
+**Check:** `https://yourdomain.bg` opens the site with a padlock; `https://www.yourdomain.bg` jumps to it.
+
+---
+
+## Part 4. How the booking system works
+
+Read this once before setting it up; it explains why each step matters.
+
+### 4.1 What the visitor sees
+
+1. On the home page (green booking band), on `/zapazi-chas`, and on each service page, the visitor picks:
+   - **Type**: individual (60 min, 40 €) or family (90 min, 70 €). These come from Admin → Данни на сайта →
+     Цени.
+   - **Format**: in the office (Шумен) or online (video call).
+2. A month calendar shows which days have free times (a small dot under the date). Clicking a day lists the
+   free start times, all in Bulgarian time.
+3. After choosing a time, the visitor fills in: name, phone, email, reason for the visit (a list you
+   control in the admin panel), an optional note, "first consultation" yes/no, and agrees to the privacy
+   policy.
+4. On submit, the site checks once more that the time is still free, then confirms.
+
+### 4.2 How free times are calculated
+
+For each day in the booking window, the site:
+
+1. Skips the day if it is in **days off** (Admin → blocked dates).
+2. Takes the **working hours** for that weekday. Currently:
+   - Monday 13:30 to 18:00
+   - Tuesday, Wednesday, Thursday 09:00 to 12:30 and 16:30 to 18:00
+   - Friday 13:30 to 18:00
+   - Saturday, Sunday: none
+3. Walks through each interval in **steps** (now 60 minutes) from its start: 13:30, 14:30, 15:30, ...
+   A start time is offered only if the **whole session fits** before the interval ends. Example for
+   Monday 13:30 to 18:00: a 60-minute session can start at 13:30, 14:30, 15:30, 16:30 (16:30 ends 17:30;
+   17:30 would end 18:30, too late). A 90-minute family session: 13:30, 14:30, 15:30, 16:30 (ends 18:00).
+4. Removes times earlier than **minimum notice** (now 12 hours from the current moment).
+5. Removes times that overlap anything **busy in her Google Calendar**, plus the **break between sessions**
+   (now 0 minutes) on each side.
+6. Removes times that overlap bookings already made through the site.
+7. Only shows days from today up to **horizon** (now 45 days ahead).
+
+### 4.3 What happens when someone books
+
+1. The site re-checks the slot (calendar + existing bookings). If someone took it a moment earlier, the
+   visitor is told the time was just taken and asked to pick another.
+2. An **event is created in her Google Calendar**:
+   - Title: `Client Name, Индивидуална консултация` (with "(онлайн)" for online sessions)
+   - Description: reason, phone, email, first consultation yes/no, note, "Записано от сайта."
+   - Location: the office address, or "Онлайн"
+   - Colour: green-ish (Google colour 2, "Sage"), marked **Busy**
+   - A pop-up reminder 30 minutes before
+3. The booking is saved in the database (this is the part that needs Supabase).
+4. Two emails are sent:
+   - **To the client**: "Потвърждение на час: date, time", with type, duration, format, address, price, her
+     phone, cancellation note, and a `.ics` file that adds the session to the client's own calendar. Replies
+     go to her public email.
+   - **To Teodora** (notification email): all the client's details. Pressing "Reply" writes to the client.
+5. The booking appears in Admin → **Часове**.
+
+### 4.4 Safety rules built in
+
+- **If Google Calendar is set up but not answering**, booking stops and visitors are asked to call. This
+  prevents double bookings when the calendar cannot be checked.
+- **If Google is not set up at all**, free times come only from the working hours and site bookings. Fine
+  for testing, not for launch.
+- **If creating the Google event fails** during a booking, the booking is still saved and the email still
+  reaches her, so nothing is lost; she adds it to her calendar by hand.
+- A hidden field catches spam bots; each visitor can make at most 6 booking attempts per 10 minutes.
+- The admin panel is hidden from Google and protected by a password.
+
+### 4.5 What counts as "busy" in Google Calendar
+
+This matters for Part 6. The site asks Google for **busy times** in **one calendar** (her main one). Google
+counts an event as busy when:
+
+- it is a normal timed event (e.g. 08:00 to 15:00) and its "Show as" is **Busy** (the default for timed
+  events);
+- she has **not declined** it.
+
+Google does **not** count as busy:
+
+- **All-day events**: they default to "Free". A vacation entered as an all-day event does **not** block
+  booking unless she changes "Show as" to **Busy**, or adds the days in Admin → days off.
+- Events marked **Free**.
+- Events in **other calendars** (a separate "Болница" calendar, a shared family calendar, birthdays, holidays).
+  Only the calendar connected in Part 5 is checked.
+
+---
+
+## Part 5. Google Calendar connection
+
+The site connects through a **service account**: a robot Google user that only exists for this site. She
+shares her calendar with it, like sharing with a colleague. No password is stored in the site, and she can
+revoke access at any time by removing the share.
+
+You need: signed in as Teodora (Part 1.4), about 30 minutes.
+
+### 5.1 Open Google Cloud
+
+1. Go to <https://console.cloud.google.com/>.
+2. First time: accept the Terms of Service, choose country **Bulgaria**. **Do not** start a free trial and do
+   not add a card; the Calendar API is free and does not need billing.
+
+### 5.2 Create a project
+
+1. Top bar → the project picker (it may say "Select a project") → **New project**.
+2. Project name: `teodora-site`. Location: **No organization** (normal for a Gmail account). **Create**.
+3. Wait for the notification, then make sure `teodora-site` is selected in the top bar.
+
+### 5.3 Turn on the Calendar API
+
+1. Menu (☰) → **APIs & Services → Library**.
+2. Search **Google Calendar API** → open it → **Enable**.
+3. You land on the API's overview page; that's it.
+
+### 5.4 Create the service account
+
+1. Menu → **IAM & Admin → Service Accounts** → **+ Create service account**.
+2. **Service account name:** `booking`. The ID fills in by itself. Description: `Website booking`.
+3. **Create and continue**.
+4. "Grant this service account access to project": **leave empty** → **Continue**.
+5. "Grant users access": **leave empty** → **Done**.
+6. In the list, copy the account's **email**: something like
+   `booking@teodora-site.iam.gserviceaccount.com` (the middle part may have numbers). Save it in the
+   password manager.
+
+### 5.5 Create the key
+
+1. Click the service account → **Keys** tab → **Add key → Create new key**.
+2. Key type **JSON** → **Create**. A file like `teodora-site-1a2b3c4d5e6f.json` downloads.
+3. Open it with Notepad. It contains, among others:
+   ```json
+   {
+     "type": "service_account",
+     "project_id": "teodora-site",
+     "private_key": "-----BEGIN PRIVATE KEY-----\nMIIE...lots of characters...\n-----END PRIVATE KEY-----\n",
+     "client_email": "booking@teodora-site.iam.gserviceaccount.com",
+     ...
+   }
+   ```
+4. Save the whole file in the password manager (as an attachment or secure note). After Part 10, delete it
+   from Downloads and empty the Recycle Bin. Anyone with this file can edit her calendar.
+
+If Google says key creation is disabled by an organisation policy: that only happens with Google Workspace
+accounts. Tell me and I'll walk you through the alternative.
+
+### 5.6 Share her calendar with the service account
+
+1. Open <https://calendar.google.com> (still as Teodora), on a computer.
+2. Gear icon (top right) → **Settings** (BG: „Настройки“).
+3. Left column, under **Settings for my calendars** („Настройки за моите календари“), click her main calendar:
+   the one with her name.
+4. Scroll to **Share with specific people or groups** („Споделяне с конкретни хора или групи“) →
+   **+ Add people and groups** („Добавяне на хора и групи“).
+5. Paste the service account email from 5.4.
+6. Permissions: **Make changes to events** („Извършване на промени в събитията“). This is needed so the site
+   can create and delete booking events; "See all event details" is not enough.
+7. **Send**. (No invitation email is actually delivered to a robot account; that's normal.)
+8. Scroll down to **Integrate calendar** („Интегриране на календара“) → copy the **Calendar ID**. For the main
+   calendar this is simply her Gmail address, e.g. `teodora.example@gmail.com`.
+
+### 5.7 Note the three values
+
+| Variable | Where it comes from |
+| --- | --- |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | `client_email` in the JSON (same as 5.4) |
+| `GOOGLE_PRIVATE_KEY` | `private_key` in the JSON |
+| `GOOGLE_CALENDAR_ID` | Calendar ID from 5.6 |
+
+They go into Vercel in Part 10.
+
+### 5.8 (Optional) Test on your computer first
+
+You can test the connection locally before touching Vercel:
+
+1. In the project folder, create `.env.local` (it is ignored by git) with:
+   ```
+   GOOGLE_SERVICE_ACCOUNT_EMAIL=booking@teodora-site.iam.gserviceaccount.com
+   GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
+   GOOGLE_CALENDAR_ID=her.address@gmail.com
+   ```
+   Copy the key exactly as it appears in the JSON, between double quotes, with the `\n` sequences.
+2. Run `npm run dev`, open <http://localhost:3000/adminpanel> (password `teodora-admin` locally). The
+   dashboard shows **Google Календар** as connected.
+3. In her Google Calendar, add a test event next Monday 13:00 to 15:00. On <http://localhost:3000/zapazi-chas>,
+   that Monday should no longer offer 13:30 (it overlaps). Delete the test event.
+4. A local test booking will appear in her real calendar. Delete it afterwards (cancel it in the local admin
+   panel, which also removes the calendar event).
+
+---
+
+## Part 6. Preparing Teodora's Google Calendar
+
+The booking system is only as good as her calendar. Go through this with her.
+
+### 6.1 One calendar for everything that blocks time
+
+Everything that means "I can't see clients then" must be in her **main** calendar as a timed, Busy event:
+hospital shifts, other jobs, appointments, travel.
+
+- If she keeps hospital shifts in a **separate** calendar, either move them to the main one, or set up a
+  repeating event in the main calendar covering her hospital hours.
+- Her working hours on the site already exclude most of her hospital time, so this mainly matters for
+  exceptions (a late shift, a doctor's appointment, a seminar).
+
+### 6.2 Vacations and days off
+
+Two options, both work:
+
+- **Admin panel → Данни на сайта → Онлайн записване → Нова почивна дата**: add each day. Simplest.
+- **Google Calendar**: create the vacation as an event; if it is **all-day**, open it → **Show as: Busy**
+  („Показване като: Зает“). Otherwise it won't block anything (Part 4.5).
+
+National holidays in the "Holidays in Bulgaria" calendar do **not** block booking. Add the ones she doesn't
+work as days off in the admin panel at the start of each year.
+
+### 6.3 On her phone
+
+1. Install **Google Calendar** (Android has it; iPhone: App Store) and sign in with the same account, or add
+   the account to the iPhone Calendar app (Settings → Calendar → Accounts → Add → Google).
+2. Notifications on, so she sees the 30-minute reminders.
+3. Each booking appears as a green event; tapping it shows phone and email, so she can call or message
+   directly.
+
+### 6.4 Rules to explain to her
+
+- **Never delete a website booking directly in Google Calendar** if it is cancelled. Cancel it in Admin →
+  Часове instead: that removes the calendar event *and* frees the slot on the site. If she deletes only the
+  calendar event, the site still treats that time as taken.
+- **Moving a session**: cancel the old one in the admin panel and ask the client to book the new time, or
+  create the new time herself as a calendar event.
+- **Sessions booked by phone**: just add them to Google Calendar as normal events; the site will hide those
+  times automatically.
+
+---
+
+## Part 7. Emails with Resend
+
+### 7.1 Account
+
+1. Sign up at <https://resend.com> (her email, or yours and invite her later).
+2. Free plan: 3,000 emails/month, 100/day, one domain. A practice sends a few per booking, so this is ample.
+
+### 7.2 Verify the domain
+
+1. **Domains → Add Domain** → enter `yourdomain.bg` → Region **Ireland (eu-west-1)** → Add.
+2. Resend shows several DNS records, typically:
+   - an **MX** record for `send.yourdomain.bg` (to receive bounce reports),
+   - a **TXT** record for `send.yourdomain.bg` with `v=spf1 include:amazonses.com ~all` (SPF),
+   - a **TXT** record named like `resend._domainkey` with a long `p=...` value (DKIM).
+3. At the registrar's DNS page, add each record **exactly** as shown: type, name, value, priority (for MX).
+   Many registrars add the domain automatically, so enter `send` rather than `send.yourdomain.bg` if
+   the name field already ends in your domain. Look at how existing records are written there.
+4. Back in Resend, **Verify DNS Records**. It can take from a few minutes to several hours. All records must
+   be green.
+5. Recommended: also add a **DMARC** record at the registrar: TXT, name `_dmarc`, value
+   `v=DMARC1; p=none;`. It improves delivery to Gmail and Yahoo.
+
+### 7.3 API key
+
+1. **API Keys → Create API Key**. Name `website`, permission **Sending access**, domain: yours.
+2. Copy the key (`re_...`) into the password manager. Resend shows it only once.
+
+### 7.4 Sender address
+
+`EMAIL_FROM` is the "From" of every email the site sends. Format:
+
+```
+Теодора Бояджиева <zapisvane@yourdomain.bg>
+```
+
+The address does not need a real mailbox: every email sets "Reply-To" to her public email (for clients) or to
+the client (for her notifications), so replies always reach a person.
+
+### 7.5 (Optional) A real mailbox on the domain
+
+For a professional address such as `office@yourdomain.bg`: the registrar's email service, Zoho Mail (free
+plan), or Google Workspace (paid). Their setup adds MX records for the bare domain; these don't conflict with
+Resend's records on `send.`.
+
+---
+
+## Part 8. Supabase
+
+> **Status: the code is not written yet.** Do 8.1 now. When you tell me the project is created, I build the
+> connection (one work session) and give you the exact SQL for 8.3.
+
+### 8.1 Create the project
+
+1. Sign up at <https://supabase.com> ("Continue with GitHub" or with Google). If it's your account, invite
+   Teodora later: **Organization → Team → Invite** as Owner.
+2. **New project**:
+   - Organization: create one, e.g. `Teodora Boyadzhieva`; plan **Free**.
+   - Project name: `teodora-site`.
+   - Database password: **Generate a password** → save it in the password manager.
+   - Region: **Central EU (Frankfurt)**. Bookings include health-related details, so the data should stay in
+     the EU (GDPR).
+3. Wait about two minutes until the project is ready.
+
+### 8.2 Keys
+
+**Project Settings → API** (or **Data API / API Keys**):
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL` | Project URL, like `https://abcdefgh.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | the **service_role** / **secret** key |
+
+The service key bypasses all database security. It goes **only** into Vercel's environment variables:
+never into the code, git, the browser, or a chat message.
+
+### 8.3 What will be set up (after I write the code)
+
+- Tables `settings`, `articles`, `bookings`, `messages`, with Row Level Security on and no public access;
+  only the site's server can read or write.
+- A unique rule on booking start times, so two people can never get the same slot even at the same second.
+- A public Storage bucket `media` for article images (uploaded through the admin panel and converted to WEBP).
+- A one-time import of the current articles and settings.
+
+You will run one SQL script in **SQL Editor → New query → Run**, add the two variables in Vercel, and redeploy.
+
+### 8.4 Free plan note
+
+Free projects pause after **7 days without any activity**. Every visit to the booking calendar counts as
+activity, so a live site normally stays awake. If it ever pauses, **Restore** it in the Supabase dashboard.
+Pro ($25/month) never pauses and adds daily backups; worth it once the practice relies on online booking.
+
+---
+
+## Part 9. Admin password
+
+The admin panel is at `https://yourdomain.bg/adminpanel`.
+
+1. Generate a session secret (PowerShell):
+   ```powershell
+   [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+   ```
+   The result goes into `ADMIN_SESSION_SECRET`. Changing it later signs everyone out.
+2. Choose the **admin password** with Teodora: something long that she can type, e.g. four unrelated words
+   (`липа-облак-чаша-сутрин-27`). It goes into `ADMIN_PASSWORD`. Save it in the password manager and give it to her
+   in person.
+3. Without `ADMIN_PASSWORD`, the live admin panel stays locked. The development password `teodora-admin` works
+   only on a local computer.
+
+---
+
+## Part 10. All environment variables in Vercel
+
+Vercel → project → **Settings → Environment Variables**. For each row: **Key**, **Value**, Environments:
+tick **Production** (and **Preview** if you want preview links to work the same way). **Save**.
+
+| Key | Value | Example |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | the domain, no slash at the end | `https://yourdomain.bg` |
+| `ADMIN_PASSWORD` | Part 9 | |
+| `ADMIN_SESSION_SECRET` | Part 9 | |
+| `NOTIFY_EMAIL` | where booking and message notifications go | `teodora@gmail.com` |
+| `RESEND_API_KEY` | Part 7.3 | `re_...` |
+| `EMAIL_FROM` | Part 7.4 | `Теодора Бояджиева <zapisvane@yourdomain.bg>` |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Part 5.4 | `booking@teodora-site.iam.gserviceaccount.com` |
+| `GOOGLE_PRIVATE_KEY` | Part 5.5 | `-----BEGIN PRIVATE KEY-----\nMII...` |
+| `GOOGLE_CALENDAR_ID` | Part 5.6 | her Gmail address |
+| `SUPABASE_URL` | Part 8.2 (after the code is built) | |
+| `SUPABASE_SERVICE_ROLE_KEY` | Part 8.2 (after the code is built) | |
+| `GOOGLE_SITE_VERIFICATION` | optional, Part 13.1 | |
+
+**The private key in Vercel:** paste the `private_key` value **without** the surrounding double quotes, from
+`-----BEGIN PRIVATE KEY-----` to `-----END PRIVATE KEY-----\n`, keeping the `\n` sequences as they are. The site
+turns `\n` into real line breaks. Pasting it with real line breaks also works.
+
+**Then redeploy:** **Deployments** → the latest Production deployment → **⋯ → Redeploy**. Variables only
+take effect in a new deployment. The `NEXT_PUBLIC_SITE_URL` value is built into the pages, so it always
+needs a redeploy after changing.
+
+**Check:** sign in at `/adminpanel`. Under **Свързани услуги** on the dashboard, Google Календар, Имейли
+(Resend), Собствена парола and Адрес на сайта should all be green.
+
+---
+
+## Part 11. Booking settings in the admin panel
+
+Admin → **Данни на сайта**. Go through it with Teodora. Every change is live within about a minute after
+**Save** (once Supabase is connected).
+
+### 11.1 Контакти
+
+- Phone, public email ("Имейл за клиенти"), **Имейл за известия** (where notifications go; overrides
+  `NOTIFY_EMAIL`), address in BG and EN, postal code, map coordinates.
+
+### 11.2 Цени и видове консултации
+
+Each row is one session type:
+
+| Field | Meaning |
+| --- | --- |
+| Име (BG/EN) | shown in price lists and the booking form |
+| Описание (BG/EN) | the line under the name in price lists |
+| Цена | number only, e.g. `40` |
+| Продължителност (мин.) | session length; determines which start times fit |
+| Checkbox (bookable) | whether this type can be booked online |
+
+Currently: Индивидуална консултация 40 €, 60 min; Семейна консултация 70 €, 90 min. Each service page is tied
+to one of these (individual, online, children → individual; couples, family → family).
+
+### 11.3 Онлайн записване
+
+| Setting | Now | What it does |
+| --- | --- | --- |
+| Online booking on/off | on | Off hides the calendar and shows "call to book" everywhere |
+| In the office / Online | both on | Turn one off to hide that format |
+| Working hours per weekday | see Part 4.2 | One or more intervals per day; "Добави интервал" adds a second one |
+| Стъпка между часовете (мин.) | 60 | Distance between offered start times. 30 offers e.g. 9:00, 9:30, 10:00 |
+| Почивка между срещи (мин.) | 0 | Free gap kept before and after every busy time (including her own calendar events) |
+| Най-рано след (часа) | 12 | Minimum notice. 12 means a 9:00 slot disappears at 21:00 the evening before |
+| Записване до (дни напред) | 45 | How far ahead the calendar opens |
+| Почивни дати | none | Specific days with no booking (vacations, holidays) |
+
+Recommendations to discuss:
+
+- **Step 30** if she wants Tuesday to Thursday mornings to offer 11:30 (now the last morning start is 11:00
+  for a 60-minute session). Downside: twice as many buttons.
+- **Break 10 or 15 minutes** if she needs time between clients. With a 15-minute break and step 60, back-to-back
+  sessions are still possible only if her hours allow it; test a day after changing it.
+- **Minimum notice 24 hours** if she doesn't want to discover a booking for the next morning late at night.
+
+### 11.4 Причини за посещение
+
+The list in the booking form ("Тревожност, страхове или паник атаки", "Депресия...", ...). Add, rename or
+remove entries; each has BG and EN text.
+
+### 11.5 Социални мрежи and Google
+
+Facebook and other links shown in the footer and contact page; the Search Console code (Part 13.1).
+
+---
+
+## Part 12. Full test before launch
+
+Do this on the live domain after Parts 3 to 11 are done. Use **your** name, phone and email as the client.
+Tick each line.
+
+### 12.1 Admin
+
+- [ ] `/adminpanel` signs in with the new password; the dashboard shows four green services.
+- [ ] `/adminpanel` with a wrong password is refused.
+
+### 12.2 Calendar reading
+
+- [ ] Add an event in her calendar next Tuesday 10:00 to 11:00 (Busy). On `/zapazi-chas`, that Tuesday offers
+      9:00 but not 10:00 (and not 9:30 or 10:30 if step is 30). Delete the event; 10:00 comes back within a minute.
+- [ ] Add an **all-day** event next Wednesday: Wednesday stays bookable (expected, Part 4.5). Change it to
+      Busy: Wednesday disappears. Delete it.
+- [ ] Add a day off in the admin panel: that day has no dot. Remove it.
+
+### 12.3 Booking in the office
+
+- [ ] Book an individual session next week, in the office, with a note.
+- [ ] Success message on the page.
+- [ ] Your inbox (check spam too): "Потвърждение на час: ...", correct date, time, 60 min, address, 40 €;
+      the `.ics` attachment adds the event to your phone's calendar.
+- [ ] Her notification inbox: the booking notice with your details; "Reply" goes to your address.
+- [ ] Her Google Calendar: a green event "Your Name, Индивидуална консултация" with your phone, email, reason
+      and note; reminder 30 minutes before.
+- [ ] Admin → Часове lists the booking.
+- [ ] The same time is no longer offered on the site (refresh).
+
+### 12.4 Booking online and family
+
+- [ ] Book a family session (90 min), online. Title has "(онлайн)", location "Онлайн", price 70 €, 90 min.
+
+### 12.5 Same time twice
+
+- [ ] Open the booking page in two browsers, pick the same free time in both, submit one, then the other:
+      the second must say the time was just taken.
+
+### 12.6 Cancelling
+
+- [ ] Admin → Часове → cancel both test bookings. The calendar events disappear; the times are offered again.
+
+### 12.7 Contact form
+
+- [ ] Send a message from `/kontakti`. She receives it, you receive the auto-reply, it appears in
+      Admin → Съобщения.
+
+### 12.8 Articles
+
+- [ ] Create a test article with a cover image and an image in the text; publish; check it on `/statii` and
+      on the home page; delete it.
+
+### 12.9 English and phones
+
+- [ ] Repeat one booking on `/en/book` in English: emails arrive in English.
+- [ ] Book once from a phone; check the menu, the booking steps and the confirmation.
+
+### 12.10 Email delivery
+
+- [ ] If any email landed in spam, mark it "Not spam" and check the DNS records in Part 7.2 (all green, DMARC
+      added).
+
+---
+
+## Part 13. Going live
+
+### 13.1 Google Search Console
+
+1. As Teodora, open <https://search.google.com/search-console> → **Add property**.
+2. **Domain** property → enter `yourdomain.bg` → Google shows a TXT record → add it at the registrar → **Verify**.
+   (Alternative: **URL prefix** → **HTML tag** → copy only the `content="..."` value into Admin → Данни на
+   сайта → Google Search Console → Save.)
+3. **Sitemaps** → enter `sitemap.xml` → **Submit**.
+4. **URL Inspection** → paste the home page address → **Request indexing**. Repeat for `/uslugi` and `/za-men`.
+
+### 13.2 Google Business Profile (most important for "психолог Шумен")
+
+1. <https://business.google.com> as Teodora. If a profile already exists for her, claim it; otherwise create one.
+2. Business name: exactly as on the site. Category: **Psychologist** (Психолог); secondary: Psychotherapist.
+3. Address: ул. „Цар Освободител“ 97, ет. 2, кабинет 35, 9700 Шумен. Phone and website as on the site.
+4. Hours: the same as the site (Part 4.2). Add special hours for holidays.
+5. **Booking link** / "Appointment URL": `https://yourdomain.bg/zapazi-chas`.
+6. Verification: Google offers a postcard, phone, or video. Follow its instructions.
+7. Photos: the office, the entrance, her portrait. Description: a short version of the "За мен" text.
+8. Ask satisfied clients (who are comfortable with it) for a Google review.
+
+### 13.3 The old WordPress site
+
+At `teodorapsychology.wordpress.com`:
+
+- Best: WordPress.com's paid **Site Redirect** upgrade sends every old address to the new domain, keeping
+  Google rankings.
+- At least: add a clear notice and link to the new site at the top of the home page and in the menu.
+
+### 13.4 Consistent details everywhere
+
+Facebook page (website link and "Book now" button → `/zapazi-chas`), superdoc.bg and other directories,
+the Bulgarian Psychological Society's register if it lists websites: same name, address, phone and website
+everywhere. Google uses this consistency for local ranking.
+
+---
+
+## Part 14. Teodora's manual
+
+### 14.1 Signing in
+
+`https://yourdomain.bg/adminpanel` → password → **Влезте**. Bookmark it on her phone and computer. It is not
+linked anywhere on the site.
+
+### 14.2 Табло
+
+Upcoming bookings, and the status of the connected services. If anything there turns red, tell the developer.
+
+### 14.3 Часове (bookings)
+
+- Every booking with date, time, type, format, name, phone, email, reason and note.
+- **Cancel**: removes the event from her Google Calendar and frees the time on the site. The client is
+  **not** emailed automatically; she should call or write to them.
+- Phone bookings: add them only to Google Calendar.
+
+### 14.4 Съобщения
+
+Messages from the contact form; unread ones are marked with a small dot. She also receives each one by email.
+
+### 14.5 Статии (articles)
+
+1. **Нова статия**.
+2. BG / EN tabs at the top switch the language being written. Bulgarian is required; English is optional.
+3. Fill in:
+   - **Заглавие**: the title.
+   - Short description: shown on article cards and in Google results (one or two sentences).
+   - Tags: e.g. `тревожност, родителство`.
+   - **Снимка**: upload a JPG, PNG or WEBP (up to 8 MB; resized automatically), or paste an image address.
+   - **Описание на снимката**: a few words describing the photo, for blind visitors and Google.
+4. Write the text in the editor: headings (H2, H3), bold, lists, quotes, links, images in the text.
+5. Status: **Чернова** keeps it hidden; **Публикувана** shows it on `/statii` and on the home page right away.
+   **Дата** sets the date shown.
+6. **Save**. Open the site to check it.
+7. Editing and deleting: from the article list, including the starting articles.
+
+Tips: one article a month helps Google; titles that match what people search ("Как да разпознаем паник атака",
+"Какво е EMDR терапия"); always add an image description; don't use photos without permission (free sources:
+Unsplash, Pexels).
+
+### 14.6 Данни на сайта
+
+See Part 11. Things she will change most: days off, working hours, prices.
+
+---
+
+## Part 15. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Dashboard: Google Календар red | One of the three Google variables missing, or no redeploy | Part 10, redeploy |
+| Booking page: "please call" / calendar unavailable | Google refuses: wrong key, calendar not shared, Calendar API off | Vercel → project → **Logs**, search `Google Calendar`. `403`/`404` → redo 5.6 sharing with the exact service account email and "Make changes to events"; `401`/`invalid_grant` → the key was pasted wrongly or deleted, create a new key (5.5) |
+| Hours she blocked are still offered | Event in another calendar, all-day, marked Free, or declined | Part 4.5 and 6.1 |
+| A cancelled time is still unavailable | Deleted in Google Calendar but not cancelled in the admin panel | Cancel it in Admin → Часове |
+| No emails at all | Resend not set, domain not verified, `EMAIL_FROM` not on the verified domain | Part 7; dashboard status; Vercel logs `[email` |
+| Emails land in spam | Missing DKIM/SPF/DMARC | Part 7.2, all records green |
+| "Сървърът не позволява запис на файлове" | Supabase not connected yet | Part 8 |
+| Admin password not accepted | Typo, or variable not redeployed | Check `ADMIN_PASSWORD`, redeploy |
+| Changes in admin not visible | Cache refresh | Wait a minute, hard refresh (Ctrl+F5) |
+| Wrong times (one hour off) | Her calendar's time zone | Google Calendar → Settings → General → Time zone: **(GMT+02:00) Eastern European Time, Sofia** |
+| Site down after a push | Build error | Vercel → Deployments → the failed one → read the log; **Promote** the previous deployment to restore the site instantly |
+
+Vercel logs: project → **Logs** (or a deployment → **Runtime Logs**). Booking messages start with
+`[booking]`, contact with `[contact]`, emails with `[email`.
+
+---
+
+## Part 16. Maintenance, security and costs
+
+### 16.1 Regular tasks
+
+| When | Task |
+| --- | --- |
+| Every January | Add the year's public holidays she doesn't work as days off |
+| Before vacations | Add the days off |
+| Monthly | Glance at Admin → Табло; publish an article |
+| Yearly | Domain renewal (auto), review prices and texts |
+| Every 1 to 2 years | Rotate the Google key: create a new key (5.5), update Vercel, redeploy, then delete the old key in Google Cloud |
+
+### 16.2 Security
+
+- Secrets only in the password manager and Vercel.
+- If a secret leaks: Google key → delete it in Google Cloud and create a new one; Resend key → revoke and
+  create; admin password and session secret → change both in Vercel and redeploy.
+- To cut the site's access to her calendar instantly: Google Calendar → Settings → her calendar → remove the
+  service account from sharing.
+- Turn on 2-step verification on every account (Google, Vercel, Resend, Supabase, registrar, GitHub).
+
+### 16.3 GDPR
+
+- Booking data (including the reason for the visit) is personal health-related data. The privacy policy at
+  `/poveritelnost` describes what is collected; update it once Supabase, Resend and Google are final
+  (I can draft the wording; a lawyer's review is worth it).
+- Keep data in the EU (Supabase Frankfurt, Resend Ireland).
+- Delete old bookings and messages that are no longer needed (e.g. older than two years) from the admin panel.
+
+### 16.4 Monthly costs
+
+| Item | Cost |
+| --- | --- |
+| Domain | 15 to 40 €/year |
+| Vercel Pro | about $20/month |
+| Resend | free (up to 3,000 emails/month) |
+| Supabase | free; Pro $25/month optional |
+| Google Cloud, Calendar API | free |
+| Map (OpenStreetMap) | free |
+
+---
+
+## Part 17. Suggestions for later
+
+1. **Automatic video link for online sessions.** She creates one permanent Google Meet or Zoom link, enters it
+   in the admin panel, and online confirmations include it. No more sending links by hand.
+2. **Reminder email the day before**, sent automatically every morning. Fewer no-shows.
+3. **Cancel or reschedule link in the confirmation email**, allowed up to e.g. 24 hours before. Frees the slot
+   without a phone call, and she gets notified.
+4. **Cancellation email to the client** when she cancels in the admin panel.
+5. **Service pages for EMDR and for psychological support during cancer treatment**: both are in her texts now
+   but have no page, and both are searched for locally.
+6. **Privacy-friendly statistics** (Vercel Web Analytics or Plausible): visits and popular pages, no cookies,
+   no banner.
+7. **Privacy policy update** for the final setup.
+
+---
+
+## Appendix: full checklist
+
+**Prepare**
+- [ ] Decisions in 1.1 written down
+- [ ] Password manager shared with Teodora
+- [ ] Separate browser profile for her Google account
+
+**Domain and hosting**
+- [ ] Domain bought, auto-renew on
+- [ ] Vercel Pro, production branch `main`
+- [ ] Domain and `www` added, both Valid, HTTPS works
+
+**Google Calendar**
+- [ ] Cloud project `teodora-site`, Calendar API enabled
+- [ ] Service account `booking` created, JSON key saved
+- [ ] Main calendar shared with the service account, "Make changes to events"
+- [ ] Calendar ID noted
+- [ ] Her time zone is Sofia
+- [ ] Hospital shifts and other commitments in the main calendar as Busy events
+- [ ] Google Calendar on her phone with notifications
+
+**Email**
+- [ ] Resend account, domain verified (all records green), DMARC added
+- [ ] API key created and saved
+- [ ] `EMAIL_FROM` decided
+
+**Database**
+- [ ] Supabase project in Frankfurt, keys saved
+- [ ] Connection code built (developer) and SQL run
+- [ ] Variables added
+
+**Vercel**
+- [ ] All variables from Part 10 added for Production
+- [ ] Redeployed
+- [ ] Dashboard: four services green
+
+**Settings**
+- [ ] Contacts, notification email
+- [ ] Prices and durations
+- [ ] Working hours, step, break, notice, horizon, days off
+- [ ] Reasons for visit
+
+**Test (Part 12)**
+- [ ] All boxes ticked, test bookings cancelled, test article deleted
+
+**Going live**
+- [ ] Search Console verified, sitemap submitted
+- [ ] Google Business Profile with booking link
+- [ ] Old WordPress site redirects or links to the new one
+- [ ] Facebook and directories updated
+- [ ] Teodora shown how to use the admin panel (Part 14)
