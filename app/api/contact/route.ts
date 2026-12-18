@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       text: toDoctor.text,
       replyTo: input.email,
     }),
-    sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.email }),
+    sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.notifyEmail || settings.contact.email }),
   ]);
 
   // Nothing reached the psychologist: neither saved nor emailed. Tell the visitor so they can call instead.

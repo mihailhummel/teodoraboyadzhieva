@@ -175,7 +175,8 @@ export async function POST(request: NextRequest) {
       subject: client.subject,
       html: client.html,
       text: client.text,
-      replyTo: c.email,
+      // Client replies land in the practice inbox, together with the booking notifications.
+      replyTo: c.notifyEmail || c.email,
       attachments: [{ filename: "consultation.ics", content: ics, contentType: "text/calendar" }],
     }),
     sendEmail({ to: c.notifyEmail || c.email, subject: doctor.subject, html: doctor.html, text: doctor.text, replyTo: input.email }),

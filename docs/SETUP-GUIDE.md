@@ -86,7 +86,7 @@ Write the answers down; later steps use them.
 1. **Domain name.** Ideas: `teodoraboyadzhieva.bg`, `psiholog-shumen.bg`, `teodorapsychology.bg`. Short,
    easy to say on the phone, no hyphens if possible. `.bg` is ideal for a local practice; `.com` is cheaper.
 2. **The practice Google account.** A new Gmail address made only for the practice (Part 1.4), e.g.
-   `psiholog.boyadzhieva@gmail.com`. Pick the address with her: it appears on calendar invites and may become
+   `dorchebg@gmail.com`. Pick the address with her: it appears on calendar invites and may become
    the public email. Everything else is created with it, so it belongs to her: if you ever stop working
    together, she keeps the whole setup by keeping this one account.
 3. **Notification email.** Where she wants "new booking" and "new message" emails: the practice Gmail
@@ -413,7 +413,7 @@ accounts. Tell me and I'll walk you through the alternative.
    can create and delete booking events; "See all event details" is not enough.
 7. **Send**. (No invitation email is actually delivered to a robot account; that's normal.)
 8. Scroll down to **Integrate calendar** („Интегриране на календара“) → copy the **Calendar ID**. For the main
-   calendar this is simply the practice Gmail address, e.g. `psiholog.boyadzhieva@gmail.com`.
+   calendar this is simply the practice Gmail address, e.g. `dorchebg@gmail.com`.
 
 ### 5.7 Note the three values
 
@@ -433,7 +433,7 @@ You can test the connection locally before touching Vercel:
    ```
    GOOGLE_SERVICE_ACCOUNT_EMAIL=booking@teodora-site.iam.gserviceaccount.com
    GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
-   GOOGLE_CALENDAR_ID=psiholog.boyadzhieva@gmail.com
+   GOOGLE_CALENDAR_ID=dorchebg@gmail.com
    ```
    Copy the key exactly as it appears in the JSON, between double quotes, with the `\n` sequences.
 2. Run `npm run dev`, open <http://localhost:3000/adminpanel> (password `teodora-admin` locally). The
@@ -531,8 +531,9 @@ work as days off in the admin panel at the start of each year.
 Теодора Бояджиева <zapisvane@yourdomain.bg>
 ```
 
-The address does not need a real mailbox: every email sets "Reply-To" to her public email (for clients) or to
-the client (for her notifications), so replies always reach a person.
+The address does not need a real mailbox: every email sets "Reply-To" to the notification email
+(`dorchebg@gmail.com`, for clients) or to the client (for her notifications), so replies always reach a
+person, and everything ends up in the practice inbox.
 
 ### 7.5 (Optional) A real mailbox on the domain
 
@@ -643,7 +644,7 @@ tick **Production** (and **Preview** if you want preview links to work the same 
 | `NEXT_PUBLIC_SITE_URL` | the domain, no slash at the end | `https://yourdomain.bg` |
 | `ADMIN_PASSWORD` | Part 9 | |
 | `ADMIN_SESSION_SECRET` | Part 9 | |
-| `NOTIFY_EMAIL` | where booking and message notifications go | `psiholog.boyadzhieva@gmail.com` |
+| `NOTIFY_EMAIL` | where booking and message notifications go | `dorchebg@gmail.com` |
 | `RESEND_API_KEY` | Part 7.3 | `re_...` |
 | `EMAIL_FROM` | Part 7.4 | `Теодора Бояджиева <zapisvane@yourdomain.bg>` |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Part 5.4 | `booking@teodora-site.iam.gserviceaccount.com` |
