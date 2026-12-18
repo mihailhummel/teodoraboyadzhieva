@@ -7,6 +7,15 @@ import { absoluteUrl as absolute, SITE_URL } from "@/lib/site";
 /** Same form as the canonical tags on the pages: the home page has no trailing slash. */
 const absoluteUrl = (path: string) => (path === "/" ? SITE_URL : absolute(path));
 
+/**
+ * Next.js escapes <loc> but writes <image:loc> as is, and stock photo URLs contain "&",
+ * which breaks the XML. Escape image URLs ourselves.
+ */
+const imageUrl = (url: string) => url.replace(/&(?!amp;)/g, "&amp;");
+
+/** Priorities like 0.8 - 0.2 would otherwise print as 0.6000000000000001. */
+const round = (n: number) => Math.round(n * 10) / 10;
+
 /** Date of the last content update of the static pages. */
 const SITE_UPDATED = "2026-12-18";
 
@@ -34,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: absoluteUrl(href(locale, p.key)),
         lastModified: SITE_UPDATED,
         changeFrequency: p.changeFrequency,
-        priority: locale === "bg" ? p.priority : Math.max(0.1, p.priority - 0.2),
+        priority: round(locale === "bg" ? p.priority : Math.max(0.1, p.priority - 0.2)),
         alternates: languages(href("bg", p.key), href("en", p.key)),
       });
     }
@@ -49,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly",
         priority: locale === "bg" ? 0.85 : 0.6,
         alternates: languages(serviceHref("bg", id), serviceHref("en", id)),
-        images: [s.image.replace("w=2000", "w=1200")],
+        images: [imageUrl(s.image.replace("w=2000", "w=1200"))],
       });
     }
   }
@@ -63,7 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.7,
       alternates: alt,
-      images: a.coverImage ? [absoluteUrl(a.coverImage)] : undefined,
+      images: a.coverImage ? [imageUrl(absoluteUrl(a.coverImage))] : undefined,
     });
     if (translated) {
       entries.push({
