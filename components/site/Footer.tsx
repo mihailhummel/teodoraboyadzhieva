@@ -141,6 +141,9 @@ export function Footer({ locale, settings, year }: { locale: Locale; settings: S
               {t.footer.privacy}
             </Link>
             <CookieSettingsButton label={t.consent.settings} className="cursor-pointer transition-colors hover:text-paper" />
+            <Link href="/adminpanel" rel="nofollow" prefetch={false} className="transition-colors hover:text-paper">
+              {t.footer.login}
+            </Link>
           </div>
         </div>
       </div>

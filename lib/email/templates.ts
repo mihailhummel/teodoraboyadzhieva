@@ -12,7 +12,15 @@ export function escapeHtml(value: string): string {
 type Row = [string, string];
 
 /** A simple, client-friendly HTML layout that renders well in Gmail, Outlook and Apple Mail. */
-export function emailLayout(opts: { preheader: string; heading: string; intro: string; rows?: Row[]; outro?: string; footer: string }) {
+export function emailLayout(opts: {
+  preheader: string;
+  heading: string;
+  intro: string;
+  rows?: Row[];
+  outro?: string;
+  button?: { label: string; href: string };
+  footer: string;
+}) {
   const rows = (opts.rows ?? [])
     .filter(([, v]) => v)
     .map(
@@ -31,6 +39,7 @@ export function emailLayout(opts: { preheader: string; heading: string; intro: s
 <p style="margin:0 0 20px;color:#2c3a31;font-size:15px;line-height:1.6">${escapeHtml(opts.intro)}</p>
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>` : ""}
 ${opts.outro ? `<p style="margin:24px 0 0;color:#2c3a31;font-size:15px;line-height:1.6">${escapeHtml(opts.outro).replace(/\n/g, "<br>")}</p>` : ""}
+${opts.button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td style="background:#665cac;border-radius:2px 18px 2px 18px"><a href="${escapeHtml(opts.button.href)}" style="display:inline-block;padding:13px 24px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none">${escapeHtml(opts.button.label)}</a></td></tr></table>` : ""}
 </td></tr>
 <tr><td style="padding:20px 32px;background:#eef1e8;color:#5a6a5f;font-size:12px;line-height:1.6">${escapeHtml(opts.footer).replace(/\n/g, "<br>")}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -57,7 +66,13 @@ export type BookingEmailData = {
   location: string;
   practicePhone: string;
   practiceEmail: string;
+  /** https link that opens a Viber chat with the practice */
+  viberLink: string;
 };
+
+function viberButton(locale: Locale, href: string) {
+  return { label: locale === "bg" ? "Пишете ми във Viber" : "Message me on Viber", href };
+}
 
 export function bookingClientEmail(locale: Locale, d: BookingEmailData) {
   const t =
@@ -75,7 +90,7 @@ export function bookingClientEmail(locale: Locale, d: BookingEmailData) {
             ["Цена", d.priceLabel],
           ] as Row[],
           outro:
-            "Ако не можете да дойдете или искате да преместите часа, моля, обадете ми се възможно най-рано.\nЗа онлайн консултация ще получите връзка за видео разговор преди срещата.",
+            "Ако не можете да дойдете или искате да преместите часа, моля, обадете ми се възможно най-рано.\nЗа онлайн консултация ще получите връзка за видео разговор преди срещата.\nМожете да ми пишете и във Viber на същия номер.",
           footer: `Теодора Бояджиева, психолог\nТелефон: ${d.practicePhone}\nИмейл: ${d.practiceEmail}`,
         }
       : {
@@ -91,13 +106,13 @@ export function bookingClientEmail(locale: Locale, d: BookingEmailData) {
             ["Fee", d.priceLabel],
           ] as Row[],
           outro:
-            "If you cannot attend or would like to move the appointment, please call me as early as possible.\nFor an online session you will receive a video call link beforehand.",
+            "If you cannot attend or would like to move the appointment, please call me as early as possible.\nFor an online session you will receive a video call link beforehand.\nYou can also message me on Viber at the same number.",
           footer: `Teodora Boyadzhieva, psychologist\nPhone: ${d.practicePhone}\nEmail: ${d.practiceEmail}`,
         };
   return {
     subject: t.subject,
-    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, rows: t.rows, outro: t.outro, footer: t.footer }),
-    text: emailText(t.heading, t.intro, t.rows, t.outro, t.footer),
+    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, rows: t.rows, outro: t.outro, button: viberButton(locale, d.viberLink), footer: t.footer }),
+    text: emailText(t.heading, t.intro, t.rows, `${t.outro}\nViber: ${d.viberLink}`, t.footer),
   };
 }
 
@@ -142,27 +157,27 @@ export function contactDoctorEmail(d: { name: string; email: string; phone: stri
   };
 }
 
-export function contactAutoReply(locale: Locale, d: { name: string; message: string; practicePhone: string; practiceEmail: string }) {
+export function contactAutoReply(locale: Locale, d: { name: string; message: string; practicePhone: string; practiceEmail: string; viberLink: string }) {
   const t =
     locale === "bg"
       ? {
           subject: "Получих съобщението ви",
           heading: "Благодаря за съобщението",
           intro: `Здравейте, ${d.name}! Получих съобщението ви и ще ви отговоря възможно най-скоро, обикновено до един работен ден.`,
-          outro: "Ако въпросът е спешен, обадете ми се по телефона.",
+          outro: "Ако въпросът е спешен, обадете ми се по телефона или ми пишете във Viber.",
           footer: `Теодора Бояджиева, психолог\nТелефон: ${d.practicePhone}\nИмейл: ${d.practiceEmail}`,
         }
       : {
           subject: "I have received your message",
           heading: "Thank you for your message",
           intro: `Hello ${d.name}, I have received your message and will reply as soon as possible, usually within one working day.`,
-          outro: "If your question is urgent, please call me.",
+          outro: "If your question is urgent, please call me or message me on Viber.",
           footer: `Teodora Boyadzhieva, psychologist\nPhone: ${d.practicePhone}\nEmail: ${d.practiceEmail}`,
         };
   const rows: Row[] = [[locale === "bg" ? "Вашето съобщение" : "Your message", d.message]];
   return {
     subject: t.subject,
-    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, rows, outro: t.outro, footer: t.footer }),
-    text: emailText(t.heading, t.intro, rows, t.outro, t.footer),
+    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, rows, outro: t.outro, button: viberButton(locale, d.viberLink), footer: t.footer }),
+    text: emailText(t.heading, t.intro, rows, `${t.outro}\nViber: ${d.viberLink}`, t.footer),
   };
 }

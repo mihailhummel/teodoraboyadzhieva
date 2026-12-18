@@ -239,6 +239,15 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           </Field>
         </div>
 
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Вечер след (час)" hint="Който записва след този час, не може да вземе ранен сутрешен час. Празно = изключено.">
+            <input className="input" type="time" value={s.booking.nightAfter} onChange={(e) => booking("nightAfter", e.target.value)} />
+          </Field>
+          <Field label="На сутринта най-рано от" hint="Например 21:00 и 10:00: записване в 22:00 вечерта дава часове от 10:00 на другия ден.">
+            <input className="input" type="time" value={s.booking.morningFrom} onChange={(e) => booking("morningFrom", e.target.value)} />
+          </Field>
+        </div>
+
         <div className="mt-8">
           <p className="label text-[0.95rem] font-semibold text-muted">Почивни дни и отпуск</p>
           <p className="mt-1 text-[0.85rem] text-muted">В тези дати не се предлагат часове. Може и просто да добавите събитие „цял ден“ в Google Календар.</p>

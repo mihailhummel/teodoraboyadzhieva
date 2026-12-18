@@ -55,6 +55,8 @@ export const defaultSettings: Settings = {
     bufferMin: 0,
     minNoticeHours: 12,
     horizonDays: 45,
+    nightAfter: "21:00",
+    morningFrom: "10:00",
     weekly: {
       mon: [{ start: "13:30", end: "18:00" }],
       tue: [{ start: "09:00", end: "12:30" }, { start: "16:30", end: "18:00" }],

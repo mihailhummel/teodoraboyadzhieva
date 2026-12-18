@@ -2,7 +2,7 @@ import { BookingWidget } from "./BookingWidget";
 import { bookableTypes } from "@/lib/booking/availability";
 import { href, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import { formatPhone, formatPrice, telHref } from "@/lib/format";
+import { formatPhone, formatPrice, telHref, viberHref } from "@/lib/format";
 import { Fern } from "@/components/ui/botanicals";
 import type { Settings } from "@/lib/types";
 
@@ -39,6 +39,7 @@ export function Booking({ locale, settings, initialType }: { locale: Locale; set
       timezone={b.timezone}
       officeAddress={`${c.street[locale]}, ${c.office[locale]}, ${c.city[locale]}`}
       privacyHref={href(locale, "privacy")}
+      viberHref={viberHref(c.phone)}
       initialType={initialType}
       t={t.booking}
       f={t.form}

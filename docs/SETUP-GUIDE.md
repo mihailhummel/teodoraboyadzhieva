@@ -270,6 +270,9 @@ For each day in the booking window, the site:
    (now 0 minutes) on each side.
 6. Removes times that overlap bookings already made through the site.
 7. Only shows days from today up to **horizon** (now 45 days ahead).
+8. **Evening rule:** from **21:00** until **10:00** the next morning, the earliest time offered is **10:00**
+   of that morning. Someone booking at 22:30 on Monday cannot take Tuesday 09:00, only 10:00 or later.
+   Both times are in Admin → Данни на сайта („Вечер след“, „На сутринта най-рано от“); empty switches it off.
 
 ### 4.3 What happens when someone books
 

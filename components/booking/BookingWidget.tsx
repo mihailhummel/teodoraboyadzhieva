@@ -22,6 +22,7 @@ type Props = {
   timezone: string;
   officeAddress: string;
   privacyHref: string;
+  viberHref: string;
   initialType?: string;
   t: Dictionary["booking"];
   f: Dictionary["form"];
@@ -712,7 +713,11 @@ export function BookingWidget(props: Props) {
               </div>
             ))}
           </dl>
-          <button type="button" onClick={reset} className="vine-link mt-10 text-[0.95rem] text-forest-700">
+          <p className="mx-auto mt-10 max-w-lg text-[1.02rem] leading-relaxed text-ink-soft">{t.successViber}</p>
+          <a href={props.viberHref} className={leafClass("dark", "sm", "mt-4")}>
+            <span>{t.viberButton}</span>
+          </a>
+          <button type="button" onClick={reset} className="vine-link mt-8 text-[0.95rem] text-forest-700">
             {t.successAnother}
           </button>
         </div>

@@ -131,6 +131,7 @@ export const about = {
     {
       bg: "Българска асоциация по психоонкология (БАПО)",
       en: "Bulgarian Association of Psycho-Oncology",
+      href: "https://bapo.bg/member/teodora-boyadzhieva/",
     },
-  ] as Localized[],
+  ] as Array<Localized & { href?: string }>,
 };

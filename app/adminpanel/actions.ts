@@ -215,6 +215,8 @@ const settingsSchema = z.object({
     bufferMin: z.number().int().min(0).max(120),
     minNoticeHours: z.number().int().min(0).max(720),
     horizonDays: z.number().int().min(1).max(365),
+    nightAfter: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/),
+    morningFrom: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/),
     weekly: z.object(Object.fromEntries(WEEKDAYS.map((d) => [d, z.array(timeWindow).max(6)])) as Record<(typeof WEEKDAYS)[number], z.ZodArray<typeof timeWindow>>),
     blockedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(400),
     allowOnline: z.boolean(),

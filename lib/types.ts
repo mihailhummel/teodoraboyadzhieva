@@ -48,6 +48,10 @@ export type Settings = {
     bufferMin: number;
     minNoticeHours: number;
     horizonDays: number;
+    /** Bookings made at or after this time (HH:MM) cannot take slots before `morningFrom` the next morning. Empty = off. */
+    nightAfter: string;
+    /** Earliest start offered on the morning after an evening or night booking (HH:MM). */
+    morningFrom: string;
     weekly: Record<Weekday, TimeWindow[]>;
     blockedDates: string[];
     allowOnline: boolean;

@@ -100,7 +100,20 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <h2 className="mt-10 font-display text-[1.35rem] text-forest-900">{t.about.membershipsTitle}</h2>
             <ul className="leaf-list mt-4 space-y-2.5 text-[1.05rem] text-ink-soft">
               {about.memberships.map((m) => (
-                <li key={m.bg}>{m[lang]}</li>
+                <li key={m.bg}>
+                  {m.href ? (
+                    <a
+                      href={m.href}
+                      target="_blank"
+                      rel="noopener"
+                      className="underline decoration-forest-700/35 underline-offset-4 transition-colors hover:text-forest-900 hover:decoration-forest-700"
+                    >
+                      {m[lang]}
+                    </a>
+                  ) : (
+                    m[lang]
+                  )}
+                </li>
               ))}
             </ul>
           </div>

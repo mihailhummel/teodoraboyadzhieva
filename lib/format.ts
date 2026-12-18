@@ -16,6 +16,11 @@ export function telHref(phone: string): string {
   return `tel:${digits}`;
 }
 
+/** Opens a Viber chat with the number (international format, as Viber expects). */
+export function viberHref(phone: string): string {
+  return `viber://chat?number=${encodeURIComponent(telHref(phone).replace("tel:", ""))}`;
+}
+
 export function formatPrice(value: number, settings: Pick<Settings, "currency">, locale: Locale): string {
   const n = new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-GB", {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,

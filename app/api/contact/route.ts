@@ -6,6 +6,7 @@ import { newId, storageErrorMessage } from "@/lib/store/json";
 import { emailStatus, notifyRecipients, sendEmail } from "@/lib/email/send";
 import { contactAutoReply, contactDoctorEmail } from "@/lib/email/templates";
 import { formatPhone } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { plainText } from "@/lib/sanitize";
 
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
     message,
     practicePhone: formatPhone(settings.contact.phone, input.locale),
     practiceEmail: settings.contact.email,
+    viberLink: absoluteUrl("/api/viber"),
   });
   const [doctorResult, clientResult] = await Promise.all([
     sendEmail({

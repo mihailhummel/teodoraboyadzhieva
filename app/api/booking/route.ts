@@ -11,6 +11,7 @@ import { addDaysYmd, formatDateLong, formatTime, zonedParts, zonedToUtc } from "
 import { emailStatus, notifyRecipients, sendEmail } from "@/lib/email/send";
 import { bookingClientEmail, bookingDoctorEmail, type BookingEmailData } from "@/lib/email/templates";
 import { formatPhone, formatPrice } from "@/lib/format";
+import { absoluteUrl } from "@/lib/site";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { plainText } from "@/lib/sanitize";
 import type { Booking } from "@/lib/types";
@@ -154,6 +155,7 @@ export async function POST(request: NextRequest) {
     location: l === locale ? location : input.format === "office" ? `${c.street[l]}, ${c.office[l]}, ${c.postalCode} ${c.city[l]}` : l === "bg" ? "Онлайн, видео разговор" : "Online, video call",
     practicePhone: formatPhone(c.phone, l),
     practiceEmail: c.email,
+    viberLink: absoluteUrl("/api/viber"),
   });
 
   const ics = buildIcs({
