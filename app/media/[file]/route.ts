@@ -1,13 +1,12 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { DATA_DIR } from "@/lib/store/json";
+import { MEDIA_NAME, readMedia } from "@/lib/store/media";
 
-/** Serves images uploaded from the admin panel. */
+/** Serves images uploaded from the admin panel. Names are random and never reused, so they cache forever. */
 export async function GET(_request: Request, { params }: RouteContext<"/media/[file]">) {
   const { file } = await params;
-  if (!/^img_[a-f0-9]{16}\.webp$/.test(file)) return new Response("Not found", { status: 404 });
+  if (!MEDIA_NAME.test(file)) return new Response("Not found", { status: 404 });
   try {
-    const data = await fs.readFile(path.join(DATA_DIR, "uploads", file));
+    const data = await readMedia(file);
+    if (!data) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": "image/webp",
@@ -15,7 +14,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/media/[f
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch {
-    return new Response("Not found", { status: 404 });
+  } catch (error) {
+    console.error("[media] read failed", error);
+    return new Response("Error", { status: 500 });
   }
 }

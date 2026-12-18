@@ -34,3 +34,26 @@ export function Status({ ok, label, hint }: { ok: boolean; label: string; hint: 
     </li>
   );
 }
+
+const emailLabels = {
+  sent: { text: "изпратен", className: "text-moss-500" },
+  failed: { text: "неуспешен", className: "text-clay" },
+  skipped: { text: "не е изпратен (имейлите не са настроени)", className: "text-clay" },
+} as const;
+
+/** Delivery status of the two emails sent for a booking or message. */
+export function EmailDelivery({ client, doctor }: { client?: keyof typeof emailLabels; doctor?: keyof typeof emailLabels }) {
+  if (!client && !doctor) return null;
+  const item = (label: string, status?: keyof typeof emailLabels) =>
+    status ? (
+      <span>
+        {label}: <span className={`font-semibold ${emailLabels[status].className}`}>{emailLabels[status].text}</span>
+      </span>
+    ) : null;
+  return (
+    <p className="mt-1 flex flex-wrap gap-x-4 text-[0.85rem] text-muted">
+      {item("Имейл до клиента", client)}
+      {item("Известие до вас", doctor)}
+    </p>
+  );
+}

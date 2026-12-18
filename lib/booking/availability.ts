@@ -2,32 +2,37 @@ import "server-only";
 import { computeAvailability, bookingWindow, type Availability, type Interval } from "./slots";
 import { addDaysYmd, zonedToUtc } from "./time";
 import { getBusyIntervals, isGoogleCalendarConfigured } from "./google";
-import { readBookings } from "@/lib/store/records";
+import { readConfirmedBookingsBetween } from "@/lib/store/records";
 import type { PriceItem, Settings } from "@/lib/types";
 
 export function bookableTypes(settings: Settings): PriceItem[] {
   return settings.prices.filter((p) => p.bookable && p.durationMin > 0);
 }
 
-/** Busy time from Google Calendar plus confirmed bookings stored locally. */
+/**
+ * Busy time. With Google Calendar connected, the calendar is the source of truth: it already contains every
+ * website booking (as an event), so only bookings whose event could not be created are added on top.
+ * Deleting a booking's event in the calendar therefore frees the slot straight away.
+ * Without Google Calendar, all confirmed bookings count.
+ */
 async function busyBetween(settings: Settings, fromYmd: string, toYmd: string): Promise<Interval[]> {
   const tz = settings.booking.timezone;
   const timeMin = zonedToUtc(fromYmd, "00:00", tz);
   const timeMax = zonedToUtc(addDaysYmd(toYmd, 1), "00:00", tz);
-  const [google, local] = await Promise.all([
-    isGoogleCalendarConfigured()
+  const google = isGoogleCalendarConfigured();
+  const [calendarBusy, local] = await Promise.all([
+    google
       ? getBusyIntervals(timeMin, timeMax, tz).catch((error) => {
           console.error("[booking] Google Calendar freeBusy failed", error);
           throw new Error("calendar-unavailable");
         })
       : Promise.resolve([] as Interval[]),
-    readBookings(),
+    readConfirmedBookingsBetween(timeMin, timeMax),
   ]);
   const mine = local
-    .filter((b) => b.status === "confirmed")
-    .map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }))
-    .filter((b) => b.end > timeMin.getTime() && b.start < timeMax.getTime());
-  return [...google, ...mine];
+    .filter((b) => !google || !b.googleEventId)
+    .map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
+  return [...calendarBusy, ...mine];
 }
 
 export async function monthAvailability(settings: Settings, type: PriceItem, month: string) {
@@ -50,12 +55,4 @@ export async function isStillAvailable(settings: Settings, type: PriceItem, star
   const busy = await busyBetween(settings, ymd, ymd);
   const days = computeAvailability({ settings, durationMin: type.durationMin, fromYmd: ymd, toYmd: ymd, busy });
   return (days[ymd] ?? []).includes(startIso);
-}
-
-/* Serialises booking creation inside this server instance so two people cannot take the same slot at once. */
-let chain: Promise<unknown> = Promise.resolve();
-export function withBookingLock<T>(fn: () => Promise<T>): Promise<T> {
-  const run = chain.then(fn, fn);
-  chain = run.catch(() => undefined);
-  return run;
 }

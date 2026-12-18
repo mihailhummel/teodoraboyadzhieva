@@ -1,9 +1,8 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import sharp from "sharp";
 import { isAdmin } from "@/lib/auth/session";
-import { DATA_DIR, newId, storageErrorMessage } from "@/lib/store/json";
+import { newId, storageErrorMessage } from "@/lib/store/json";
+import { saveMedia } from "@/lib/store/media";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -24,9 +23,7 @@ export async function POST(request: NextRequest) {
       .webp({ quality: 80 })
       .toBuffer();
     const name = `${newId("img_")}.webp`;
-    const dir = path.join(DATA_DIR, "uploads");
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, name), output);
+    await saveMedia(name, output);
     return NextResponse.json({ url: `/media/${name}` });
   } catch (error) {
     console.error("[upload] failed", error);

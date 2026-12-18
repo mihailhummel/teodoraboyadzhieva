@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { readSettings } from "@/lib/store/settings";
-import { addBooking } from "@/lib/store/records";
+import { addBooking, SlotTakenError, updateBooking, withBookingLock } from "@/lib/store/records";
 import { newId, storageErrorMessage } from "@/lib/store/json";
-import { bookableTypes, isStillAvailable, withBookingLock } from "@/lib/booking/availability";
+import { bookableTypes, isStillAvailable } from "@/lib/booking/availability";
+import { syncBookingsBetween } from "@/lib/booking/sync";
 import { createCalendarEvent } from "@/lib/booking/google";
 import { buildIcs } from "@/lib/booking/ics";
-import { formatDateLong, formatTime, zonedParts } from "@/lib/booking/time";
-import { sendEmail } from "@/lib/email/send";
+import { addDaysYmd, formatDateLong, formatTime, zonedParts, zonedToUtc } from "@/lib/booking/time";
+import { emailStatus, sendEmail } from "@/lib/email/send";
 import { bookingClientEmail, bookingDoctorEmail, type BookingEmailData } from "@/lib/email/templates";
 import { formatPhone, formatPrice } from "@/lib/format";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -76,7 +77,9 @@ export async function POST(request: NextRequest) {
   let booking: Booking;
   try {
     booking = await withBookingLock(async () => {
-      if (!(await isStillAvailable(settings, type, startIso, ymd))) throw new Error("slot-taken");
+      // Pick up anything the psychologist changed in Google Calendar on that day (deleted or moved sessions).
+      await syncBookingsBetween(zonedToUtc(ymd, "00:00", tz), zonedToUtc(addDaysYmd(ymd, 1), "00:00", tz));
+      if (!(await isStillAvailable(settings, type, startIso, ymd))) throw new SlotTakenError();
       const id = newId("bk_");
       const record: Booking = {
         id,
@@ -96,6 +99,8 @@ export async function POST(request: NextRequest) {
         locale,
         status: "confirmed",
       };
+      // Saved first: the database refuses overlapping bookings, so this is the final double-booking guard.
+      await addBooking(record);
       try {
         record.googleEventId = await createCalendarEvent({
           summary: `${name}, ${type.name.bg}${input.format === "online" ? " (онлайн)" : ""}`,
@@ -116,21 +121,21 @@ export async function POST(request: NextRequest) {
           timeZone: tz,
           bookingId: id,
         });
+        if (record.googleEventId) await updateBooking(id, { googleEventId: record.googleEventId });
       } catch (error) {
-        // The local record still blocks the slot. The doctor is notified by email either way.
+        // The saved booking still blocks the slot, and the psychologist is notified by email either way.
         console.error("[booking] Google Calendar insert failed", error);
       }
-      await addBooking(record);
       return record;
     });
   } catch (error) {
-    if (error instanceof Error && error.message === "slot-taken") {
+    if (error instanceof SlotTakenError) {
       return NextResponse.json({ error: "slot-taken" }, { status: 409 });
     }
     if (error instanceof Error && error.message === "calendar-unavailable") {
       return NextResponse.json({ error: "calendar-unavailable" }, { status: 503 });
     }
-    console.error("[booking] failed", storageErrorMessage(error));
+    console.error("[booking] failed", storageErrorMessage(error), error);
     return NextResponse.json({ error: "server" }, { status: 500 });
   }
 
@@ -164,7 +169,7 @@ export async function POST(request: NextRequest) {
 
   const client = bookingClientEmail(locale, emailData(locale));
   const doctor = bookingDoctorEmail(emailData("bg"));
-  await Promise.allSettled([
+  const [clientResult, doctorResult] = await Promise.all([
     sendEmail({
       to: input.email,
       subject: client.subject,
@@ -175,6 +180,9 @@ export async function POST(request: NextRequest) {
     }),
     sendEmail({ to: c.notifyEmail || c.email, subject: doctor.subject, html: doctor.html, text: doctor.text, replyTo: input.email }),
   ]);
+  await updateBooking(booking.id, { clientEmailStatus: emailStatus(clientResult), doctorEmailStatus: emailStatus(doctorResult) }).catch((error) =>
+    console.error("[booking] could not record email status", error),
+  );
 
   return NextResponse.json({ ok: true, id: booking.id });
 }

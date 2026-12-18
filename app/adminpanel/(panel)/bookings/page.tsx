@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { AdminTitle, Panel } from "@/components/admin/ui";
+import { AdminTitle, EmailDelivery, Panel } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth/session";
 import { readBookings } from "@/lib/store/records";
 import { readSettings } from "@/lib/store/settings";
+import { syncUpcomingBookings } from "@/lib/booking/sync";
+import { isGoogleCalendarConfigured } from "@/lib/booking/google";
 import { cancelBookingAction, deleteBookingAction } from "@/app/adminpanel/actions";
 import { formatDateLong, formatTime } from "@/lib/booking/time";
 import { formatPhone, telHref } from "@/lib/format";
@@ -21,7 +23,14 @@ function BookingRow({ b, tz, past }: { b: Booking; tz: string; past?: boolean })
         <p className="text-[0.95rem] tabular-nums text-ink-soft">
           {formatTime(start, "bg", tz)} - {formatTime(end, "bg", tz)}
         </p>
-        {b.status === "cancelled" && <p className="mt-1 text-[0.8rem] font-semibold text-clay">отменен</p>}
+        {b.status === "cancelled" && (
+          <p className="mt-1 text-[0.85rem] font-semibold text-clay">
+            {b.cancelledBy === "calendar" ? "отменен (изтрит от Google Календар)" : "отменен"}
+          </p>
+        )}
+        {b.status === "confirmed" && !b.googleEventId && isGoogleCalendarConfigured() && (
+          <p className="mt-1 text-[0.85rem] font-semibold text-clay">не е в Google Календар, добавете го ръчно</p>
+        )}
       </div>
       <div className="min-w-0 text-[0.95rem] leading-relaxed">
         <p className="font-display text-[1.3rem] text-forest-900">{b.name}</p>
@@ -31,6 +40,7 @@ function BookingRow({ b, tz, past }: { b: Booking; tz: string; past?: boolean })
         </p>
         <p className="text-ink-soft">Причина: {b.reasonLabel}</p>
         {b.note && <p className="mt-1 whitespace-pre-line text-muted">„{b.note}“</p>}
+        <EmailDelivery client={b.clientEmailStatus} doctor={b.doctorEmailStatus} />
         <p className="mt-1">
           <a href={telHref(b.phone)} className="underline">
             {formatPhone(b.phone)}
@@ -68,6 +78,8 @@ export const instant = false;
 
 export default async function BookingsAdmin() {
   await requireAdmin();
+  // Live: deleted or moved events in Google Calendar are applied before the list is shown.
+  await syncUpcomingBookings();
   const [bookings, settings] = await Promise.all([readBookings(), readSettings()]);
   const now = Date.now();
   const upcoming = bookings.filter((b) => Date.parse(b.end) > now);
@@ -77,7 +89,7 @@ export default async function BookingsAdmin() {
     <div className="space-y-8">
       <AdminTitle
         title="Часове"
-        lead="Часовете, записани през сайта. Всеки час се добавя и в Google Календар, а заетите часове от календара не се предлагат за записване."
+        lead="Часовете, записани през сайта, синхронизирани с Google Календар при всяко отваряне. Ако изтриете или преместите час в календара, промяната се вижда тук и часът се освобождава в сайта."
       />
       <Panel title="Предстоящи">
         {upcoming.length ? (

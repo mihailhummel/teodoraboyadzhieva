@@ -58,6 +58,15 @@ async function accessToken(): Promise<string> {
   return json.access_token;
 }
 
+export class GoogleApiError extends Error {
+  constructor(
+    public status: number,
+    body: string,
+  ) {
+    super(`Google Calendar ${status}: ${body}`);
+  }
+}
+
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await accessToken();
   const res = await fetch(`${API}${path}`, {
@@ -66,7 +75,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Google Calendar ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new GoogleApiError(res.status, await res.text());
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
@@ -119,10 +128,40 @@ export async function createCalendarEvent(event: {
   return created.id;
 }
 
+/** Deletes an event. An event that is already gone counts as deleted. */
 export async function deleteCalendarEvent(eventId: string): Promise<void> {
   const cfg = config();
   if (!cfg) return;
-  await api<void>(`/calendars/${encodeURIComponent(cfg.calendarId)}/events/${encodeURIComponent(eventId)}`, {
-    method: "DELETE",
-  });
+  try {
+    await api<void>(`/calendars/${encodeURIComponent(cfg.calendarId)}/events/${encodeURIComponent(eventId)}`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    if (error instanceof GoogleApiError && (error.status === 404 || error.status === 410)) return;
+    throw error;
+  }
+}
+
+export type CalendarEventState = { exists: false } | { exists: true; start: string; end: string };
+
+/**
+ * Current state of one event: gone (deleted, or cancelled in the calendar) or its current start and end.
+ * Used to keep website bookings in step with what the psychologist does in Google Calendar.
+ */
+export async function getCalendarEventState(eventId: string): Promise<CalendarEventState> {
+  const cfg = config();
+  if (!cfg) throw new Error("Google Calendar is not configured");
+  try {
+    const ev = await api<{ status?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string } }>(
+      `/calendars/${encodeURIComponent(cfg.calendarId)}/events/${encodeURIComponent(eventId)}`,
+    );
+    if (ev.status === "cancelled") return { exists: false };
+    const start = ev.start?.dateTime ?? ev.start?.date;
+    const end = ev.end?.dateTime ?? ev.end?.date;
+    if (!start || !end) return { exists: false };
+    return { exists: true, start: new Date(start).toISOString(), end: new Date(end).toISOString() };
+  } catch (error) {
+    if (error instanceof GoogleApiError && (error.status === 404 || error.status === 410)) return { exists: false };
+    throw error;
+  }
 }

@@ -3,10 +3,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 /**
- * Minimal JSON file storage.
- * This is the temporary persistence layer until the Supabase integration.
- * Every collection goes through the functions in lib/store/*, so swapping the
- * backend later only touches this folder.
+ * Minimal JSON file storage, used for local development when DATABASE_URL is not set.
+ * With DATABASE_URL every collection in lib/store/* uses Postgres (Supabase) instead.
  */
 export const DATA_DIR = process.env.DATA_DIR
   ? path.resolve(process.env.DATA_DIR)
@@ -70,7 +68,7 @@ export async function updateJson<T>(name: string, fallback: T, mutate: (current:
 export function storageErrorMessage(error: unknown): string {
   const code = (error as NodeJS.ErrnoException)?.code;
   if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
-    return "Сървърът не позволява запис на файлове (read-only). Нужна е база данни (Supabase) за тази среда.";
+    return "Сървърът не позволява запис на файлове (read-only). Задайте DATABASE_URL, за да се използва базата данни (Supabase).";
   }
   return "Възникна грешка при записа. Опитайте отново.";
 }

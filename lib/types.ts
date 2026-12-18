@@ -97,8 +97,16 @@ export type Booking = {
   firstVisit: boolean;
   locale: Locale;
   status: "confirmed" | "cancelled";
+  /** "admin": cancelled in the admin panel; "calendar": the event was deleted in Google Calendar */
+  cancelledBy?: "admin" | "calendar";
+  cancelledAt?: string;
   googleEventId?: string;
+  clientEmailStatus?: EmailStatus;
+  doctorEmailStatus?: EmailStatus;
 };
+
+/** "skipped": emails are not configured (RESEND_API_KEY / EMAIL_FROM missing) */
+export type EmailStatus = "sent" | "failed" | "skipped";
 
 export type ContactMessage = {
   id: string;
@@ -109,4 +117,6 @@ export type ContactMessage = {
   message: string;
   locale: Locale;
   read: boolean;
+  clientEmailStatus?: EmailStatus;
+  doctorEmailStatus?: EmailStatus;
 };

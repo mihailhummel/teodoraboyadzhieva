@@ -142,7 +142,7 @@ export function contactDoctorEmail(d: { name: string; email: string; phone: stri
   };
 }
 
-export function contactAutoReply(locale: Locale, d: { name: string; practicePhone: string; practiceEmail: string }) {
+export function contactAutoReply(locale: Locale, d: { name: string; message: string; practicePhone: string; practiceEmail: string }) {
   const t =
     locale === "bg"
       ? {
@@ -159,9 +159,10 @@ export function contactAutoReply(locale: Locale, d: { name: string; practicePhon
           outro: "If your question is urgent, please call me.",
           footer: `Teodora Boyadzhieva, psychologist\nPhone: ${d.practicePhone}\nEmail: ${d.practiceEmail}`,
         };
+  const rows: Row[] = [[locale === "bg" ? "Вашето съобщение" : "Your message", d.message]];
   return {
     subject: t.subject,
-    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, outro: t.outro, footer: t.footer }),
-    text: emailText(t.heading, t.intro, [], t.outro, t.footer),
+    html: emailLayout({ preheader: t.subject, heading: t.heading, intro: t.intro, rows, outro: t.outro, footer: t.footer }),
+    text: emailText(t.heading, t.intro, rows, t.outro, t.footer),
   };
 }

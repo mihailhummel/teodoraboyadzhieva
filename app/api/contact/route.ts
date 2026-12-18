@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { readSettings } from "@/lib/store/settings";
-import { addMessage } from "@/lib/store/records";
+import { addMessage, updateMessage } from "@/lib/store/records";
 import { newId, storageErrorMessage } from "@/lib/store/json";
-import { sendEmail } from "@/lib/email/send";
+import { emailStatus, sendEmail } from "@/lib/email/send";
 import { contactAutoReply, contactDoctorEmail } from "@/lib/email/templates";
 import { formatPhone } from "@/lib/format";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -41,10 +41,11 @@ export async function POST(request: NextRequest) {
   const name = plainText(input.name, 120);
   const message = plainText(input.message, 4000);
 
+  const id = newId("msg_");
   let stored = true;
   try {
     await addMessage({
-      id: newId("msg_"),
+      id,
       createdAt: new Date().toISOString(),
       name,
       email: input.email,
@@ -56,27 +57,36 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     // Email delivery still matters more than the archive copy.
     stored = false;
-    console.error("[contact] could not store message", storageErrorMessage(error));
+    console.error("[contact] could not store message", storageErrorMessage(error), error);
   }
 
   const toDoctor = contactDoctorEmail({ name, email: input.email, phone: input.phone, message, locale: input.locale });
-  const doctorResult = await sendEmail({
-    to: settings.contact.notifyEmail || settings.contact.email,
-    subject: toDoctor.subject,
-    html: toDoctor.html,
-    text: toDoctor.text,
-    replyTo: input.email,
-  });
-  if (!doctorResult.ok && !stored) {
-    return NextResponse.json({ error: "server" }, { status: 500 });
-  }
-
   const reply = contactAutoReply(input.locale, {
     name,
+    message,
     practicePhone: formatPhone(settings.contact.phone, input.locale),
     practiceEmail: settings.contact.email,
   });
-  await sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.email });
+  const [doctorResult, clientResult] = await Promise.all([
+    sendEmail({
+      to: settings.contact.notifyEmail || settings.contact.email,
+      subject: toDoctor.subject,
+      html: toDoctor.html,
+      text: toDoctor.text,
+      replyTo: input.email,
+    }),
+    sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.email }),
+  ]);
+
+  // Nothing reached the psychologist: neither saved nor emailed. Tell the visitor so they can call instead.
+  if (!stored && emailStatus(doctorResult) !== "sent") {
+    return NextResponse.json({ error: "server" }, { status: 500 });
+  }
+  if (stored) {
+    await updateMessage(id, { doctorEmailStatus: emailStatus(doctorResult), clientEmailStatus: emailStatus(clientResult) }).catch((error) =>
+      console.error("[contact] could not record email status", error),
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

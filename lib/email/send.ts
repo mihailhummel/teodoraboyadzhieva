@@ -1,4 +1,5 @@
 import "server-only";
+import type { EmailStatus } from "@/lib/types";
 
 export type EmailAttachment = { filename: string; content: string; contentType?: string };
 
@@ -11,6 +12,14 @@ export type EmailMessage = {
   attachments?: EmailAttachment[];
 };
 
+export type SendResult = { ok: boolean; skipped?: boolean; error?: string };
+
+/** What to record and show in the admin panel for one email. */
+export function emailStatus(result: SendResult): EmailStatus {
+  if (result.skipped) return "skipped";
+  return result.ok ? "sent" : "failed";
+}
+
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
@@ -19,7 +28,7 @@ export function isEmailConfigured(): boolean {
  * Sends an email through the Resend HTTP API.
  * Without RESEND_API_KEY / EMAIL_FROM the message is only logged, so the site works in development.
  */
-export async function sendEmail(message: EmailMessage): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+export async function sendEmail(message: EmailMessage): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) {

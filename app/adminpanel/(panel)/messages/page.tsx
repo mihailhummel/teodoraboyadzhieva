@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminTitle, Panel } from "@/components/admin/ui";
+import { AdminTitle, EmailDelivery, Panel } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth/session";
 import { readMessages } from "@/lib/store/records";
@@ -17,7 +17,7 @@ export default async function MessagesAdmin() {
   const fmt = new Intl.DateTimeFormat("bg-BG", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Sofia" });
   return (
     <div className="space-y-8">
-      <AdminTitle title="Съобщения" lead="Съобщенията от формата за контакт. Всяко съобщение пристига и на имейла за известия." />
+      <AdminTitle title="Съобщения" lead="Съобщенията от формата за контакт. Всяко пристига и на имейла за известия, а подателят получава потвърждение с копие на съобщението си." />
       <Panel>
         {messages.length === 0 ? (
           <p className="text-muted">Няма съобщения.</p>
@@ -53,6 +53,7 @@ export default async function MessagesAdmin() {
                   </div>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-[0.98rem] leading-relaxed text-ink-soft">{m.message}</p>
+                <EmailDelivery client={m.clientEmailStatus} doctor={m.doctorEmailStatus} />
                 <p className="mt-2 text-[0.9rem]">
                   <a href={`mailto:${m.email}`} className="break-all underline">
                     {m.email}

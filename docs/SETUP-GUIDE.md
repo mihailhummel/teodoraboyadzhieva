@@ -44,21 +44,21 @@ the same words nearby; the order of the steps stays the same.
 | Emails | Confirmations, notifications, auto-replies | Resend | free up to 3,000/month |
 | Database | Stores bookings, messages, articles, images, settings | Supabase | free (Pro $25/month optional) |
 
-### What still has to be built
+### Until the database is connected
 
-**The Supabase connection is not built yet** (see Part 8). Today the site saves bookings, messages,
-articles, images and admin settings as files in a `data` folder. That works on a computer, but Vercel
-does not allow a site to write files. Until Supabase is connected, the live site behaves like this:
+The code for the database (Supabase) is built and tested. Until Part 8 is done on the live site, though, the
+site falls back to saving bookings, messages, articles, images and settings as files, and Vercel does not allow
+a site to write files. So before Part 8:
 
-| Feature | On the live Vercel site today |
+| Feature | On the live Vercel site before Part 8 |
 | --- | --- |
 | Pages, prices, hours, texts | Work (they come from the code) |
 | Booking calendar (seeing free hours) | Works |
-| Making a booking | The Google Calendar event is created, then saving fails: the visitor sees an error and **no emails are sent** |
-| Contact form | With Resend: Teodora gets the email, the admin archive copy is lost. Without Resend: the visitor sees "sent" but **nothing arrives** |
-| Admin: writing articles, uploading images, changing settings | Fails with „Сървърът не позволява запис на файлове“ |
+| Making a booking | Fails: the visitor sees an error |
+| Contact form | With Resend: Teodora gets the email, the archive copy is lost. Without Resend: fails |
+| Admin: articles, images, settings | Fails with „Сървърът не позволява запис на файлове“ |
 
-So: do Parts 1 to 7 and 9 now; announce the site only after Part 8 is finished and Part 12 passes.
+Announce the site only after Parts 1 to 11 are done and the test in Part 12 passes.
 
 ### Recommended order and time needed
 
@@ -69,7 +69,7 @@ So: do Parts 1 to 7 and 9 now; announce the site only after Part 8 is finished a
 | 3 Vercel | you | 20 min |
 | 5 + 6 Google | you, signed in as Teodora; her phone for 2-step verification | 45 min |
 | 7 Resend | you | 20 min + DNS waiting |
-| 8 Supabase | you (account), then me (code) | 15 min + one work session |
+| 8 Supabase | you | 20 min |
 | 9, 10 Passwords and variables | you | 20 min |
 | 11 Booking settings | you + Teodora | 20 min |
 | 12 Test | you, with your own phone and email | 45 min |
@@ -209,21 +209,31 @@ For each day in the booking window, the site:
 
 ### 4.3 What happens when someone books
 
-1. The site re-checks the slot (calendar + existing bookings). If someone took it a moment earlier, the
-   visitor is told the time was just taken and asked to pick another.
-2. An **event is created in her Google Calendar**:
+1. The site first applies any changes she made in Google Calendar for that day (Part 4.6), then re-checks
+   the slot (calendar + existing bookings). If someone took it a moment earlier, the visitor is told the time
+   was just taken and asked to pick another.
+2. The booking is **saved in the database**. The database itself refuses two overlapping confirmed bookings,
+   so even two people pressing "book" at the same second cannot both get the same time (tested: in every
+   attempt one got the booking and the other was told the time was taken).
+3. An **event is created in her Google Calendar**:
    - Title: `Client Name, Индивидуална консултация` (with "(онлайн)" for online sessions)
    - Description: reason, phone, email, first consultation yes/no, note, "Записано от сайта."
    - Location: the office address, or "Онлайн"
    - Colour: green-ish (Google colour 2, "Sage"), marked **Busy**
    - A pop-up reminder 30 minutes before
-3. The booking is saved in the database (this is the part that needs Supabase).
-4. Two emails are sent:
+4. Two emails are sent, every time:
    - **To the client**: "Потвърждение на час: date, time", with type, duration, format, address, price, her
      phone, cancellation note, and a `.ics` file that adds the session to the client's own calendar. Replies
      go to her public email.
    - **To Teodora** (notification email): all the client's details. Pressing "Reply" writes to the client.
+   Whether each email was delivered is saved with the booking and shown in the admin panel: „изпратен“
+   (sent), „неуспешен“ (failed) or „не е изпратен (имейлите не са настроени)“ (emails not set up).
 5. The booking appears in Admin → **Часове**.
+
+The **contact form** works the same way: the message is saved, Teodora receives it by email (Reply goes to
+the sender), the sender receives a confirmation with a copy of their message, and both delivery statuses are
+shown in Admin → **Съобщения**. If the message could be neither saved nor emailed to her, the visitor is told
+to call instead, so a message is never silently lost.
 
 ### 4.4 Safety rules built in
 
@@ -231,8 +241,8 @@ For each day in the booking window, the site:
   prevents double bookings when the calendar cannot be checked.
 - **If Google is not set up at all**, free times come only from the working hours and site bookings. Fine
   for testing, not for launch.
-- **If creating the Google event fails** during a booking, the booking is still saved and the email still
-  reaches her, so nothing is lost; she adds it to her calendar by hand.
+- **If creating the Google event fails** during a booking, the booking is still saved, still blocks the time,
+  and the email still reaches her. The admin panel marks it „не е в Google Календар, добавете го ръчно“.
 - A hidden field catches spam bots; each visitor can make at most 6 booking attempts per 10 minutes.
 - The admin panel is hidden from Google and protected by a password.
 
@@ -252,6 +262,20 @@ Google does **not** count as busy:
 - Events marked **Free**.
 - Events in **other calendars** (a separate "Болница" calendar, a shared family calendar, birthdays, holidays).
   Only the calendar connected in Part 5 is checked.
+
+### 4.6 Google Calendar and the admin panel stay in step
+
+Her Google Calendar is the source of truth. Each time the admin panel (Табло or Часове) is opened, and right
+before every new booking, the site checks each upcoming website booking against its calendar event:
+
+| She does this in Google Calendar | What the site does |
+| --- | --- |
+| Deletes a booking's event | Marks the booking „отменен (изтрит от Google Календар)“ and offers the time again |
+| Drags the event to another time or day | Moves the booking to the new time; the old time becomes free |
+| Adds any other Busy event | That time is no longer offered (as always) |
+
+So she can manage sessions entirely from her phone's calendar. The client is not emailed automatically in
+either case; she lets them know herself.
 
 ---
 
@@ -392,11 +416,10 @@ work as days off in the admin panel at the start of each year.
 
 ### 6.4 Rules to explain to her
 
-- **Never delete a website booking directly in Google Calendar** if it is cancelled. Cancel it in Admin →
-  Часове instead: that removes the calendar event *and* frees the slot on the site. If she deletes only the
-  calendar event, the site still treats that time as taken.
-- **Moving a session**: cancel the old one in the admin panel and ask the client to book the new time, or
-  create the new time herself as a calendar event.
+- **Cancelling a session**: either delete the event in Google Calendar, or press „Отмени“ in Admin → Часове
+  (that deletes the calendar event too). Both free the time on the site. Then let the client know.
+- **Moving a session**: drag the event to the new time in Google Calendar; the booking moves with it. Tell
+  the client the new time.
 - **Sessions booked by phone**: just add them to Google Calendar as normal events; the site will hide those
   times automatically.
 
@@ -420,7 +443,9 @@ work as days off in the admin panel at the start of each year.
    Many registrars add the domain automatically, so enter `send` rather than `send.yourdomain.bg` if
    the name field already ends in your domain. Look at how existing records are written there.
 4. Back in Resend, **Verify DNS Records**. It can take from a few minutes to several hours. All records must
-   be green.
+   be green. **Until the domain is verified, Resend only delivers to the email address of the Resend account
+   owner**: confirmations to clients show as „неуспешен“ in the admin panel. That is expected until this step
+   is finished.
 5. Recommended: also add a **DMARC** record at the registrar: TXT, name `_dmarc`, value
    `v=DMARC1; p=none;`. It improves delivery to Gmail and Yahoo.
 
@@ -450,8 +475,18 @@ Resend's records on `send.`.
 
 ## Part 8. Supabase
 
-> **Status: the code is not written yet.** Do 8.1 now. When you tell me the project is created, I build the
-> connection (one work session) and give you the exact SQL for 8.3.
+The site uses Supabase as a normal Postgres database through one connection string (`DATABASE_URL`). It stores:
+
+| Table | Contents |
+| --- | --- |
+| `bookings` | every website booking, its status, who cancelled it, its Google event, email delivery |
+| `messages` | contact form messages, read/unread, email delivery |
+| `articles` | all articles, including the starting ones |
+| `media` | images uploaded in the admin panel (as WEBP, served at `/media/...`) |
+| `site_meta` | the admin panel settings (prices, hours, contacts, ...) and one-time flags |
+
+All tables have Row Level Security switched on with no public access, so nothing can be read through
+Supabase's public API keys; only the site's server, with the connection string, can read or write.
 
 ### 8.1 Create the project
 
@@ -460,38 +495,55 @@ Resend's records on `send.`.
 2. **New project**:
    - Organization: create one, e.g. `Teodora Boyadzhieva`; plan **Free**.
    - Project name: `teodora-site`.
-   - Database password: **Generate a password** → save it in the password manager.
-   - Region: **Central EU (Frankfurt)**. Bookings include health-related details, so the data should stay in
-     the EU (GDPR).
+   - Database password: **Generate a password**, copy it and save it in the password manager **now**. It is
+     part of the connection string and Supabase doesn't show it again (it can be reset later).
+   - Region: **Central EU (Frankfurt)** (`eu-central-1`). Bookings include health-related details, so the
+     data should stay in the EU (GDPR).
 3. Wait about two minutes until the project is ready.
 
-### 8.2 Keys
+### 8.2 Create the tables (run the migration)
 
-**Project Settings → API** (or **Data API / API Keys**):
+1. Open the file `supabase/migrations/20261218120000_initial_schema.sql` from the GitHub repository (or the
+   project folder) and copy its entire content.
+2. Supabase → your project → **SQL Editor** (left menu) → **New query** → paste → **Run**.
+3. It should say **Success. No rows returned**. The script is safe to run again; it skips anything that
+   already exists.
+4. Check: **Table Editor** shows five tables: `articles`, `bookings`, `media`, `messages`, `site_meta`.
 
-| Variable | Value |
-| --- | --- |
-| `SUPABASE_URL` | Project URL, like `https://abcdefgh.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | the **service_role** / **secret** key |
+The four starting articles are imported automatically the first time the site reads articles (on the first
+deployment after Part 10). Nothing to do by hand.
 
-The service key bypasses all database security. It goes **only** into Vercel's environment variables:
-never into the code, git, the browser, or a chat message.
+### 8.3 Get the connection string
 
-### 8.3 What will be set up (after I write the code)
+1. Project page → **Connect** button (top bar).
+2. Choose **Transaction pooler** (port **6543**). This is the right one for Vercel, where many short-lived
+   functions connect and disconnect all the time. Do not use "Direct connection" (it is IPv6-only and has a
+   low connection limit).
+3. Copy the URI. It looks like:
+   ```
+   postgresql://postgres.abcdefghijklmnop:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:6543/postgres
+   ```
+4. Replace `[YOUR-PASSWORD]` (including the brackets) with the database password from 8.1. If the password
+   contains characters such as `@`, `#`, `/`, `?` or `%`, either reset it in **Project Settings → Database**
+   to one with only letters and numbers, or URL-encode those characters.
+5. This full string is `DATABASE_URL` (Part 10). It gives full access to the data: only in the password
+   manager and in Vercel, never in git or a chat.
 
-- Tables `settings`, `articles`, `bookings`, `messages`, with Row Level Security on and no public access;
-  only the site's server can read or write.
-- A unique rule on booking start times, so two people can never get the same slot even at the same second.
-- A public Storage bucket `media` for article images (uploaded through the admin panel and converted to WEBP).
-- A one-time import of the current articles and settings.
+### 8.4 (Optional) Use the real database on your computer
 
-You will run one SQL script in **SQL Editor → New query → Run**, add the two variables in Vercel, and redeploy.
+Put the same `DATABASE_URL` in the local `.env` file and restart `npm run dev`. Without it, the local site
+keeps using JSON files in `./data`, which is fine for design work. Careful: with it, local tests create real
+bookings and messages in the live database; delete them afterwards in the admin panel.
 
-### 8.4 Free plan note
+### 8.5 Free plan, backups and limits
 
-Free projects pause after **7 days without any activity**. Every visit to the booking calendar counts as
-activity, so a live site normally stays awake. If it ever pauses, **Restore** it in the Supabase dashboard.
-Pro ($25/month) never pauses and adds daily backups; worth it once the practice relies on online booking.
+- Free projects pause after **7 days without activity**. Every visit to the booking calendar counts, so a
+  live site normally stays awake. If it ever pauses: Supabase dashboard → **Restore project**. While paused,
+  booking and the admin panel don't work.
+- Free has no downloadable backups. **Pro ($25/month)** never pauses and keeps daily backups; worth it once
+  she relies on online booking.
+- Space: 500 MB on Free. Text data is tiny; images are about 100 to 400 KB each after upload, so even hundreds
+  of article images fit.
 
 ---
 
@@ -528,8 +580,7 @@ tick **Production** (and **Preview** if you want preview links to work the same 
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Part 5.4 | `booking@teodora-site.iam.gserviceaccount.com` |
 | `GOOGLE_PRIVATE_KEY` | Part 5.5 | `-----BEGIN PRIVATE KEY-----\nMII...` |
 | `GOOGLE_CALENDAR_ID` | Part 5.6 | her Gmail address |
-| `SUPABASE_URL` | Part 8.2 (after the code is built) | |
-| `SUPABASE_SERVICE_ROLE_KEY` | Part 8.2 (after the code is built) | |
+| `DATABASE_URL` | Part 8.3 | `postgresql://postgres.abc...:password@aws-0-eu-central-1.pooler.supabase.com:6543/postgres` |
 | `GOOGLE_SITE_VERIFICATION` | optional, Part 13.1 | |
 
 **The private key in Vercel:** paste the `private_key` value **without** the surrounding double quotes, from
@@ -548,7 +599,7 @@ needs a redeploy after changing.
 ## Part 11. Booking settings in the admin panel
 
 Admin → **Данни на сайта**. Go through it with Teodora. Every change is live within about a minute after
-**Save** (once Supabase is connected).
+**Save**.
 
 ### 11.1 Контакти
 
@@ -643,12 +694,17 @@ Tick each line.
 
 ### 12.6 Cancelling
 
-- [ ] Admin → Часове → cancel both test bookings. The calendar events disappear; the times are offered again.
+- [ ] Admin → Часове → cancel one test booking. Its calendar event disappears; the time is offered again.
+- [ ] Delete the other test booking's event **in Google Calendar**. Open Admin → Часове: it shows
+      „отменен (изтрит от Google Календар)“ and the time is offered again on the site.
+- [ ] Make one more test booking, then drag its event to another hour in Google Calendar. Admin → Часове
+      shows the new time. Cancel it.
+- [ ] Each test booking shows „Имейл до клиента: изпратен“ and „Известие до вас: изпратен“.
 
 ### 12.7 Contact form
 
-- [ ] Send a message from `/kontakti`. She receives it, you receive the auto-reply, it appears in
-      Admin → Съобщения.
+- [ ] Send a message from `/kontakti`. She receives it (Reply goes to you), you receive a confirmation with a
+      copy of your message, and it appears in Admin → Съобщения with both emails „изпратен“.
 
 ### 12.8 Articles
 
@@ -718,9 +774,12 @@ Upcoming bookings, and the status of the connected services. If anything there t
 
 ### 14.3 Часове (bookings)
 
-- Every booking with date, time, type, format, name, phone, email, reason and note.
-- **Cancel**: removes the event from her Google Calendar and frees the time on the site. The client is
-  **not** emailed automatically; she should call or write to them.
+- Every booking with date, time, type, format, name, phone, email, reason, note, and whether the
+  confirmation to the client and the notification to her were delivered.
+- The list is synchronised with her Google Calendar each time it opens (Part 4.6): sessions she deleted or
+  moved there show up here as cancelled or at their new time.
+- **Отмени** (cancel): removes the event from her Google Calendar and frees the time on the site. The client
+  is **not** emailed automatically; she should call or write to them.
 - Phone bookings: add them only to Google Calendar.
 
 ### 14.4 Съобщения
@@ -763,7 +822,10 @@ See Part 11. Things she will change most: days off, working hours, prices.
 | A cancelled time is still unavailable | Deleted in Google Calendar but not cancelled in the admin panel | Cancel it in Admin → Часове |
 | No emails at all | Resend not set, domain not verified, `EMAIL_FROM` not on the verified domain | Part 7; dashboard status; Vercel logs `[email` |
 | Emails land in spam | Missing DKIM/SPF/DMARC | Part 7.2, all records green |
-| "Сървърът не позволява запис на файлове" | Supabase not connected yet | Part 8 |
+| "Сървърът не позволява запис на файлове" | `DATABASE_URL` missing in Vercel, or no redeploy | Part 8.3, Part 10 |
+| Dashboard: База данни red | Wrong connection string or password, migration not run, project paused | Vercel logs `[db]`; recheck 8.2 and 8.3; restore the project in Supabase |
+| Booking marked „отменен (изтрит от Google Календар)“ unexpectedly | The event was deleted or moved to another calendar | Expected behaviour (Part 4.6); re-create the event or ask the client to book again |
+| Emails show „неуспешен“ | Domain not verified in Resend yet, or wrong `EMAIL_FROM` | Part 7.2 |
 | Admin password not accepted | Typo, or variable not redeployed | Check `ADMIN_PASSWORD`, redeploy |
 | Changes in admin not visible | Cache refresh | Wait a minute, hard refresh (Ctrl+F5) |
 | Wrong times (one hour off) | Her calendar's time zone | Google Calendar → Settings → General → Time zone: **(GMT+02:00) Eastern European Time, Sofia** |
@@ -859,9 +921,9 @@ Vercel logs: project → **Logs** (or a deployment → **Runtime Logs**). Bookin
 - [ ] `EMAIL_FROM` decided
 
 **Database**
-- [ ] Supabase project in Frankfurt, keys saved
-- [ ] Connection code built (developer) and SQL run
-- [ ] Variables added
+- [ ] Supabase project in Frankfurt, database password saved
+- [ ] Migration SQL run, five tables visible
+- [ ] Transaction pooler connection string saved as `DATABASE_URL`
 
 **Vercel**
 - [ ] All variables from Part 10 added for Production

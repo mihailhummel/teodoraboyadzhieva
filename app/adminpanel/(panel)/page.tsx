@@ -5,6 +5,9 @@ import { requireAdmin, adminPasswordState } from "@/lib/auth/session";
 import { readArticles } from "@/lib/store/articles";
 import { readBookings, readMessages } from "@/lib/store/records";
 import { readSettings } from "@/lib/store/settings";
+import { databaseStatus } from "@/lib/store/db";
+import { defaultSettings } from "@/lib/store/defaults";
+import { syncUpcomingBookings } from "@/lib/booking/sync";
 import { isGoogleCalendarConfigured } from "@/lib/booking/google";
 import { isEmailConfigured } from "@/lib/email/send";
 import { formatDateLong, formatTime } from "@/lib/booking/time";
@@ -17,7 +20,14 @@ export const instant = false;
 
 export default async function Dashboard() {
   await requireAdmin();
-  const [articles, bookings, messages, settings] = await Promise.all([readArticles(), readBookings(), readMessages(), readSettings()]);
+  const db = await databaseStatus();
+  // Live: apply what was deleted or moved in Google Calendar before counting upcoming sessions.
+  if (db !== "error") await syncUpcomingBookings();
+  // With a broken database connection the dashboard still opens, so the status below can explain the problem.
+  const [articles, bookings, messages, settings] =
+    db === "error"
+      ? [[], [], [], await readSettings().catch(() => structuredClone(defaultSettings))]
+      : await Promise.all([readArticles(), readBookings(), readMessages(), readSettings()]);
   const now = Date.now();
   const upcoming = bookings.filter((b) => b.status === "confirmed" && Date.parse(b.end) > now).slice(0, 6);
   const unread = messages.filter((m) => !m.read).length;
@@ -65,6 +75,15 @@ export default async function Dashboard() {
 
         <Panel title="Свързани услуги">
           <ul className="divide-y divide-forest-900/10">
+            <Status
+              ok={db === "ok"}
+              label="База данни (Supabase)"
+              hint={
+                db === "error"
+                  ? "DATABASE_URL е зададен, но връзката не успява. Проверете адреса и дали SQL миграцията е изпълнена."
+                  : "Часове, съобщения, статии, снимки и настройки. Настройва се с DATABASE_URL. Без нея данните не се запазват в Vercel."
+              }
+            />
             <Status
               ok={isGoogleCalendarConfigured()}
               label="Google Календар"

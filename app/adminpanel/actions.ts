@@ -8,7 +8,7 @@ import { checkPassword, clearSessionCookie, requireAdmin, setSessionCookie } fro
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { ARTICLES_TAG, deleteArticle, readArticles, upsertArticle } from "@/lib/store/articles";
 import { SETTINGS_TAG, readSettings, saveSettings } from "@/lib/store/settings";
-import { deleteBooking, deleteMessage, readBookings, updateBooking, updateMessage } from "@/lib/store/records";
+import { deleteBooking, deleteMessage, getBooking, updateBooking, updateMessage } from "@/lib/store/records";
 import { newId, storageErrorMessage } from "@/lib/store/json";
 import { deleteCalendarEvent } from "@/lib/booking/google";
 import { sanitizeArticleHtml, plainText } from "@/lib/sanitize";
@@ -131,7 +131,7 @@ export async function deleteArticleAction(formData: FormData): Promise<void> {
 export async function cancelBookingAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const booking = (await readBookings()).find((b) => b.id === id);
+  const booking = await getBooking(id);
   if (!booking) return;
   if (booking.googleEventId) {
     try {
@@ -140,7 +140,7 @@ export async function cancelBookingAction(formData: FormData): Promise<void> {
       console.error("[admin] could not delete calendar event", error);
     }
   }
-  await updateBooking(id, { status: "cancelled" });
+  await updateBooking(id, { status: "cancelled", cancelledBy: "admin", cancelledAt: new Date().toISOString() });
   redirect("/adminpanel/bookings");
 }
 
