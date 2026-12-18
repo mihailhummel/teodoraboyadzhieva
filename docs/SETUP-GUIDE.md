@@ -531,11 +531,11 @@ work as days off in the admin panel at the start of each year.
 Теодора Бояджиева <zapisvane@yourdomain.bg>
 ```
 
-Booking and contact notifications go to **both** `dorchebg@gmail.com` and `teodora.boyadzhieva@yahoo.com`
-(the notification list, changeable in Admin → Данни на сайта).
+Booking and contact notifications go to `teodora.boyadzhieva@yahoo.com` only (the notification list,
+changeable in Admin → Данни на сайта; several addresses can be separated by commas).
 
 The address does not need a real mailbox: every email sets "Reply-To" to the first notification address
-(`dorchebg@gmail.com`, for clients) or to the client (for her notifications), so replies always reach a
+(`teodora.boyadzhieva@yahoo.com`, for clients) or to the client (for her notifications), so replies always reach a
 person, and everything ends up in the practice inbox.
 
 ### 7.5 (Optional) A real mailbox on the domain
@@ -647,7 +647,7 @@ tick **Production** (and **Preview** if you want preview links to work the same 
 | `NEXT_PUBLIC_SITE_URL` | the domain, no slash at the end | `https://yourdomain.bg` |
 | `ADMIN_PASSWORD` | Part 9 | |
 | `ADMIN_SESSION_SECRET` | Part 9 | |
-| `NOTIFY_EMAIL` | where booking and message notifications go; several addresses separated by commas | `dorchebg@gmail.com, teodora.boyadzhieva@yahoo.com` |
+| `NOTIFY_EMAIL` | where booking and message notifications go; several addresses separated by commas | `teodora.boyadzhieva@yahoo.com` |
 | `RESEND_API_KEY` | Part 7.3 | `re_...` |
 | `EMAIL_FROM` | Part 7.4 | `Теодора Бояджиева <zapisvane@yourdomain.bg>` |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Part 5.4 | `booking@teodora-site.iam.gserviceaccount.com` |
