@@ -276,8 +276,9 @@
 }
 
 .rise {
-  animation: rise 1.2s var(--ease-out-soft) both;
-  animation-delay: var(--d, 0ms);
+  /* Short on purpose: the hero is the first thing people see, it should settle within a second. */
+  animation: rise 0.75s var(--ease-out-soft) both;
+  animation-delay: calc(var(--d, 0ms) * 0.45);
 }
 
 /* Stroke drawing for botanical line art (paths use pathLength="1") */
