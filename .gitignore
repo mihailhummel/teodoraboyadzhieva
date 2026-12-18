@@ -47,3 +47,7 @@ next-env.d.ts
 
 # local editor/agent settings
 .claude/settings.local.json
+
+# Private client files (contain passwords)
+/Ръководство за сайта.pdf
+/teodoraboyadzhieva.txt
