@@ -10,7 +10,7 @@ the same words nearby; the order of the steps stays the same.
 ## Contents
 
 - [Part 0. The big picture](#part-0-the-big-picture)
-- [Part 1. Prepare: decisions, accounts, a password manager](#part-1-prepare)
+- [Part 1. Prepare: decisions, the practice Google account, the notepad](#part-1-prepare)
 - [Part 2. Domain](#part-2-domain)
 - [Part 3. Vercel (hosting)](#part-3-vercel-hosting)
 - [Part 4. How the booking system works](#part-4-how-the-booking-system-works)
@@ -67,13 +67,13 @@ Announce the site only after Parts 1 to 11 are done and the test in Part 12 pass
 | 1 Prepare | you + Teodora (decisions) | 30 min |
 | 2 Domain | you (her payment details or yours) | 15 min + waiting |
 | 3 Vercel | you | 20 min |
-| 5 + 6 Google | you, signed in as Teodora; her phone for 2-step verification | 45 min |
+| 5 + 6 Google | you, signed in to the practice account; her phone for sign-in codes | 45 min |
 | 7 Resend | you | 20 min + DNS waiting |
 | 8 Supabase | you | 20 min |
 | 9, 10 Passwords and variables | you | 20 min |
 | 11 Booking settings | you + Teodora | 20 min |
 | 12 Test | you, with your own phone and email | 45 min |
-| 13 Going live | you, signed in as Teodora | 1 hour |
+| 13 Going live | you, signed in to the practice account | 1 hour |
 
 ---
 
@@ -85,10 +85,12 @@ Write the answers down; later steps use them.
 
 1. **Domain name.** Ideas: `teodoraboyadzhieva.bg`, `psiholog-shumen.bg`, `teodorapsychology.bg`. Short,
    easy to say on the phone, no hyphens if possible. `.bg` is ideal for a local practice; `.com` is cheaper.
-2. **Account ownership.** Recommended: all accounts belong to Teodora (created with her Google account or
-   her email), and you are added as a member/admin. If you ever stop working together, she keeps everything.
-3. **Notification email.** Where she wants "new booking" and "new message" emails: her Gmail (recommended,
-   because it is the same account as her calendar) or the Yahoo address shown on the site.
+2. **The practice Google account.** A new Gmail address made only for the practice (Part 1.4), e.g.
+   `psiholog.boyadzhieva@gmail.com`. Pick the address with her: it appears on calendar invites and may become
+   the public email. Everything else is created with it, so it belongs to her: if you ever stop working
+   together, she keeps the whole setup by keeping this one account.
+3. **Notification email.** Where she wants "new booking" and "new message" emails: the practice Gmail
+   (recommended: same account as the booking calendar, on her phone anyway) or the Yahoo address on the site.
 4. **Public email on the site.** Currently `teodora.boyadzhieva@yahoo.com`. Keep it, or switch to Gmail or to
    an address on the new domain.
 5. **Online sessions.** How clients get the video link. Today the confirmation email says she will send the
@@ -100,26 +102,88 @@ Write the answers down; later steps use them.
 
 ### 1.2 Accounts you will create or use
 
+Everything is wired through **one new Google account** for the practice. Wherever a service offers
+"Continue with Google", use it with that account; there is then only one password to look after for all of
+them.
+
 | Account | Created with | Used for |
 | --- | --- | --- |
-| Google (her existing account) | her Gmail | Calendar, Google Cloud, Search Console, Business Profile |
-| Domain registrar | her email | domain, DNS records |
-| Vercel | already exists (yours) | hosting; add her as a member or transfer the project |
-| Resend | her email or yours | emails |
-| Supabase | her Google account or yours | database |
+| Google (new practice account, Part 1.4) | new Gmail address | Calendar, Google Cloud, Search Console, Business Profile |
+| Domain registrar | practice Gmail | domain, DNS records |
+| Vercel | already exists (yours) | hosting; later invite the practice Gmail or transfer the project |
+| Resend | "Continue with Google", practice account | emails |
+| Supabase | "Continue with Google", practice account | database |
+| GitHub (code) | yours | the code; Vercel deploys from it |
 
-### 1.3 A password manager
+### 1.3 The notepad
 
-You will produce several secrets: a Google key file, API keys, a database password, the admin password.
-Store them in one place both of you can reach (Bitwarden is free and supports sharing; 1Password also works).
-**Never** send them over Viber, Messenger or plain email, and never put them in the code or in git.
+All secrets go into **one text file**, e.g. `teodora-site-secrets.txt`. Rules:
 
-### 1.4 Signing in to her Google account
+- Keep it **outside the project folder** (e.g. `Documents\Teodora`), so it can never end up in git or on
+  GitHub. Keep the Google key file from Part 5.5 in the same folder.
+- Keep **one backup copy** on a USB stick. If the laptop dies, the copy is the only way back in.
+- Never send it, or anything from it, over Viber, Messenger, email or chat. Never paste it into the code.
+- Teodora gets a **printed or handwritten copy** of the two lines she needs: the Google account password and
+  the admin panel password. Hand it over in person.
+- When something changes (a password, a new key), update the file and the USB copy the same day.
 
-- Ask her to be reachable by phone while you set up Google: new sign-ins trigger "Is it you trying to sign
-  in?" prompts and codes.
-- Use a separate browser profile (Chrome: profile icon → Add) for her account, so you don't mix it with yours.
-- When finished, sign out of her account in that profile, or remove the profile.
+Template to start the file with:
+
+```
+=== Teodora Boyadzhieva site: secrets (do not send, do not put in git) ===
+
+PRACTICE GOOGLE ACCOUNT
+  email:
+  password:
+  recovery phone: Teodora's mobile
+  backup codes (2-step verification):
+
+DOMAIN REGISTRAR
+  site / login:
+  domain:            renews on:
+
+VERCEL         project: teodoraboyadzhieva
+SUPABASE       login: Continue with Google
+  database password:
+  DATABASE_URL:
+RESEND         login: Continue with Google
+  RESEND_API_KEY:
+  EMAIL_FROM:
+
+GOOGLE CALENDAR (service account)
+  GOOGLE_SERVICE_ACCOUNT_EMAIL:
+  key file: teodora-site-xxxx.json (same folder)
+  GOOGLE_CALENDAR_ID:
+
+ADMIN PANEL
+  ADMIN_PASSWORD:
+  ADMIN_SESSION_SECRET:
+
+NEXT_PUBLIC_SITE_URL:
+NOTIFY_EMAIL:
+```
+
+### 1.4 Create the practice Google account
+
+1. In Chrome, make a **separate profile** for it (profile icon top right → **Add**), so it never mixes with
+   your own accounts. Do all practice work in that profile.
+2. <https://accounts.google.com/signup> → **For my personal use**.
+3. Name: Теодора Бояджиева. Birthday: hers (Google uses it to decide whether the account is an adult's).
+4. Address: the one chosen in 1.1. Password: long and random; write it in the notepad straight away.
+5. **Phone number: Teodora's mobile.** Google uses it for sign-in codes and account recovery, and the Business
+   Profile verification may also go to it. **Recovery email:** her Yahoo address.
+6. Turn on **2-step verification**: <https://myaccount.google.com/security> → 2-Step Verification → with her
+   phone. Then **Backup codes** → copy them into the notepad. With those you can sign in when she isn't
+   reachable.
+7. <https://calendar.google.com> → gear → **Settings → General → Time zone: (GMT+02:00) Sofia**. Language as
+   she prefers.
+8. New accounts sometimes ask for extra verification during the first days, especially when used from
+   several places. Ask her to be reachable by phone while you set things up.
+
+**Her other calendar.** The site reads only the practice account's calendar. If she keeps hospital shifts or
+private commitments in another Google account, she should from now on put work commitments (or at least a
+Busy block) into the practice calendar. On her phone she sees both calendars side by side (Part 6.3), and
+when creating an event she picks which calendar it goes into.
 
 ---
 
@@ -285,7 +349,7 @@ The site connects through a **service account**: a robot Google user that only e
 shares her calendar with it, like sharing with a colleague. No password is stored in the site, and she can
 revoke access at any time by removing the share.
 
-You need: signed in as Teodora (Part 1.4), about 30 minutes.
+You need: signed in to the practice account (Part 1.4), about 30 minutes.
 
 ### 5.1 Open Google Cloud
 
@@ -314,7 +378,7 @@ You need: signed in as Teodora (Part 1.4), about 30 minutes.
 5. "Grant users access": **leave empty** → **Done**.
 6. In the list, copy the account's **email**: something like
    `booking@teodora-site.iam.gserviceaccount.com` (the middle part may have numbers). Save it in the
-   password manager.
+   notepad.
 
 ### 5.5 Create the key
 
@@ -330,7 +394,7 @@ You need: signed in as Teodora (Part 1.4), about 30 minutes.
      ...
    }
    ```
-4. Save the whole file in the password manager (as an attachment or secure note). After Part 10, delete it
+4. Move the file from Downloads into the notepad folder (Part 1.3) and copy it to the USB backup. Delete it
    from Downloads and empty the Recycle Bin. Anyone with this file can edit her calendar.
 
 If Google says key creation is disabled by an organisation policy: that only happens with Google Workspace
@@ -338,9 +402,9 @@ accounts. Tell me and I'll walk you through the alternative.
 
 ### 5.6 Share her calendar with the service account
 
-1. Open <https://calendar.google.com> (still as Teodora), on a computer.
+1. Open <https://calendar.google.com> (still in the practice account), on a computer.
 2. Gear icon (top right) → **Settings** (BG: „Настройки“).
-3. Left column, under **Settings for my calendars** („Настройки за моите календари“), click her main calendar:
+3. Left column, under **Settings for my calendars** („Настройки за моите календари“), click the main calendar:
    the one with her name.
 4. Scroll to **Share with specific people or groups** („Споделяне с конкретни хора или групи“) →
    **+ Add people and groups** („Добавяне на хора и групи“).
@@ -349,7 +413,7 @@ accounts. Tell me and I'll walk you through the alternative.
    can create and delete booking events; "See all event details" is not enough.
 7. **Send**. (No invitation email is actually delivered to a robot account; that's normal.)
 8. Scroll down to **Integrate calendar** („Интегриране на календара“) → copy the **Calendar ID**. For the main
-   calendar this is simply her Gmail address, e.g. `teodora.example@gmail.com`.
+   calendar this is simply the practice Gmail address, e.g. `psiholog.boyadzhieva@gmail.com`.
 
 ### 5.7 Note the three values
 
@@ -369,7 +433,7 @@ You can test the connection locally before touching Vercel:
    ```
    GOOGLE_SERVICE_ACCOUNT_EMAIL=booking@teodora-site.iam.gserviceaccount.com
    GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
-   GOOGLE_CALENDAR_ID=her.address@gmail.com
+   GOOGLE_CALENDAR_ID=psiholog.boyadzhieva@gmail.com
    ```
    Copy the key exactly as it appears in the JSON, between double quotes, with the `\n` sequences.
 2. Run `npm run dev`, open <http://localhost:3000/adminpanel> (password `teodora-admin` locally). The
@@ -408,10 +472,15 @@ work as days off in the admin panel at the start of each year.
 
 ### 6.3 On her phone
 
-1. Install **Google Calendar** (Android has it; iPhone: App Store) and sign in with the same account, or add
-   the account to the iPhone Calendar app (Settings → Calendar → Accounts → Add → Google).
-2. Notifications on, so she sees the 30-minute reminders.
-3. Each booking appears as a green event; tapping it shows phone and email, so she can call or message
+1. Add the **practice account** to her phone, next to her own accounts: Android: Settings → Accounts → Add
+   account → Google; iPhone: install **Google Calendar** from the App Store and add the account there, or
+   Settings → Calendar → Accounts → Add → Google. Her other calendars stay; both show in one view.
+2. In the Calendar app, make sure the practice calendar is ticked (visible), and give it a colour she will
+   recognise.
+3. Notifications on, so she sees the 30-minute reminders.
+4. If the practice Gmail is the notification email, add it to her phone's mail app too (Gmail app → profile
+   icon → Add another account).
+5. Each booking appears as a green event; tapping it shows phone and email, so she can call or message
    directly.
 
 ### 6.4 Rules to explain to her
@@ -429,7 +498,7 @@ work as days off in the admin panel at the start of each year.
 
 ### 7.1 Account
 
-1. Sign up at <https://resend.com> (her email, or yours and invite her later).
+1. Sign up at <https://resend.com> with **Continue with Google**, using the practice account.
 2. Free plan: 3,000 emails/month, 100/day, one domain. A practice sends a few per booking, so this is ample.
 
 ### 7.2 Verify the domain
@@ -452,7 +521,7 @@ work as days off in the admin panel at the start of each year.
 ### 7.3 API key
 
 1. **API Keys → Create API Key**. Name `website`, permission **Sending access**, domain: yours.
-2. Copy the key (`re_...`) into the password manager. Resend shows it only once.
+2. Copy the key (`re_...`) into the notepad. Resend shows it only once.
 
 ### 7.4 Sender address
 
@@ -495,7 +564,7 @@ Supabase's public API keys; only the site's server, with the connection string, 
 2. **New project**:
    - Organization: create one, e.g. `Teodora Boyadzhieva`; plan **Free**.
    - Project name: `teodora-site`.
-   - Database password: **Generate a password**, copy it and save it in the password manager **now**. It is
+   - Database password: **Generate a password**, copy it and save it in the notepad **now**. It is
      part of the connection string and Supabase doesn't show it again (it can be reset later).
    - Region: **Central EU (Frankfurt)** (`eu-central-1`). Bookings include health-related details, so the
      data should stay in the EU (GDPR).
@@ -557,8 +626,8 @@ The admin panel is at `https://yourdomain.bg/adminpanel`.
    ```
    The result goes into `ADMIN_SESSION_SECRET`. Changing it later signs everyone out.
 2. Choose the **admin password** with Teodora: something long that she can type, e.g. four unrelated words
-   (`липа-облак-чаша-сутрин-27`). It goes into `ADMIN_PASSWORD`. Save it in the password manager and give it to her
-   in person.
+   (`липа-облак-чаша-сутрин-27`). It goes into `ADMIN_PASSWORD`. Write it in the notepad and give it to her
+   in person, on paper.
 3. Without `ADMIN_PASSWORD`, the live admin panel stays locked. The development password `teodora-admin` works
    only on a local computer.
 
@@ -574,12 +643,12 @@ tick **Production** (and **Preview** if you want preview links to work the same 
 | `NEXT_PUBLIC_SITE_URL` | the domain, no slash at the end | `https://yourdomain.bg` |
 | `ADMIN_PASSWORD` | Part 9 | |
 | `ADMIN_SESSION_SECRET` | Part 9 | |
-| `NOTIFY_EMAIL` | where booking and message notifications go | `teodora@gmail.com` |
+| `NOTIFY_EMAIL` | where booking and message notifications go | `psiholog.boyadzhieva@gmail.com` |
 | `RESEND_API_KEY` | Part 7.3 | `re_...` |
 | `EMAIL_FROM` | Part 7.4 | `Теодора Бояджиева <zapisvane@yourdomain.bg>` |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Part 5.4 | `booking@teodora-site.iam.gserviceaccount.com` |
 | `GOOGLE_PRIVATE_KEY` | Part 5.5 | `-----BEGIN PRIVATE KEY-----\nMII...` |
-| `GOOGLE_CALENDAR_ID` | Part 5.6 | her Gmail address |
+| `GOOGLE_CALENDAR_ID` | Part 5.6 | the practice Gmail address |
 | `DATABASE_URL` | Part 8.3 | `postgresql://postgres.abc...:password@aws-0-eu-central-1.pooler.supabase.com:6543/postgres` |
 | `GOOGLE_SITE_VERIFICATION` | optional, Part 13.1 | |
 
@@ -727,7 +796,7 @@ Tick each line.
 
 ### 13.1 Google Search Console
 
-1. As Teodora, open <https://search.google.com/search-console> → **Add property**.
+1. In the practice account, open <https://search.google.com/search-console> → **Add property**.
 2. **Domain** property → enter `yourdomain.bg` → Google shows a TXT record → add it at the registrar → **Verify**.
    (Alternative: **URL prefix** → **HTML tag** → copy only the `content="..."` value into Admin → Данни на
    сайта → Google Search Console → Save.)
@@ -752,7 +821,11 @@ translation).
 
 ### 13.2 Google Business Profile (most important for "психолог Шумен")
 
-1. <https://business.google.com> as Teodora. If a profile already exists for her, claim it; otherwise create one.
+1. <https://business.google.com> in the practice account. First search Google Maps for her name: if a profile
+   already exists (created by her or by Google), don't make a second one. Request access to it with the
+   practice account (**Claim this business** / **Request access**), or, if she manages it from her old
+   account, have her add the practice Gmail under **Business Profile settings → People and access** as
+   **Owner**. Two profiles for one practice hurt local ranking.
 2. Business name: exactly as on the site. Category: **Psychologist** (Психолог); secondary: Psychotherapist.
 3. Address: ул. „Цар Освободител“ 97, ет. 2, кабинет 35, 9700 Шумен. Phone and website as on the site.
 4. Hours: the same as the site (Part 4.2). Add special hours for holidays.
@@ -866,9 +939,11 @@ Vercel logs: project → **Logs** (or a deployment → **Runtime Logs**). Bookin
 
 ### 16.2 Security
 
-- Secrets only in the password manager and Vercel.
+- Secrets only in the notepad (plus its USB copy) and in Vercel.
 - If a secret leaks: Google key → delete it in Google Cloud and create a new one; Resend key → revoke and
   create; admin password and session secret → change both in Vercel and redeploy.
+- If the laptop with the notepad is lost or stolen: change the practice Google password first (it opens
+  Resend and Supabase), then the admin password, the Resend key, the Google key and the database password.
 - To cut the site's access to her calendar instantly: Google Calendar → Settings → her calendar → remove the
   service account from sharing.
 - Turn on 2-step verification on every account (Google, Vercel, Resend, Supabase, registrar, GitHub).
@@ -914,8 +989,10 @@ Vercel logs: project → **Logs** (or a deployment → **Runtime Logs**). Bookin
 
 **Prepare**
 - [ ] Decisions in 1.1 written down
-- [ ] Password manager shared with Teodora
-- [ ] Separate browser profile for her Google account
+- [ ] Notepad file outside the project folder, USB copy made
+- [ ] Practice Google account created, her phone and Yahoo as recovery, 2-step on, backup codes saved
+- [ ] Separate Chrome profile for the practice account
+- [ ] Teodora has the Google and admin passwords on paper
 
 **Domain and hosting**
 - [ ] Domain bought, auto-renew on
@@ -929,7 +1006,7 @@ Vercel logs: project → **Logs** (or a deployment → **Runtime Logs**). Bookin
 - [ ] Calendar ID noted
 - [ ] Her time zone is Sofia
 - [ ] Hospital shifts and other commitments in the main calendar as Busy events
-- [ ] Google Calendar on her phone with notifications
+- [ ] Practice account on her phone, calendar visible, notifications on
 
 **Email**
 - [ ] Resend account, domain verified (all records green), DMARC added
