@@ -3,7 +3,7 @@ import { z } from "zod";
 import { readSettings } from "@/lib/store/settings";
 import { addMessage, updateMessage } from "@/lib/store/records";
 import { newId, storageErrorMessage } from "@/lib/store/json";
-import { emailStatus, sendEmail } from "@/lib/email/send";
+import { emailStatus, notifyRecipients, sendEmail } from "@/lib/email/send";
 import { contactAutoReply, contactDoctorEmail } from "@/lib/email/templates";
 import { formatPhone } from "@/lib/format";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -69,13 +69,13 @@ export async function POST(request: NextRequest) {
   });
   const [doctorResult, clientResult] = await Promise.all([
     sendEmail({
-      to: settings.contact.notifyEmail || settings.contact.email,
+      to: notifyRecipients(settings.contact),
       subject: toDoctor.subject,
       html: toDoctor.html,
       text: toDoctor.text,
       replyTo: input.email,
     }),
-    sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: settings.contact.notifyEmail || settings.contact.email }),
+    sendEmail({ to: input.email, subject: reply.subject, html: reply.html, text: reply.text, replyTo: notifyRecipients(settings.contact)[0] }),
   ]);
 
   // Nothing reached the psychologist: neither saved nor emailed. Tell the visitor so they can call instead.

@@ -20,6 +20,22 @@ export function emailStatus(result: SendResult): EmailStatus {
   return result.ok ? "sent" : "failed";
 }
 
+/** Splits a list like "a@x.com, b@y.com" (commas, semicolons or spaces) into unique addresses. */
+export function emailList(value: string | undefined): string[] {
+  const seen = new Set<string>();
+  for (const part of (value ?? "").split(/[\s,;]+/)) {
+    const v = part.trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !seen.has(v.toLowerCase())) seen.add(v.toLowerCase());
+  }
+  return [...seen];
+}
+
+/** Every address that receives booking and contact notifications; falls back to the public email. */
+export function notifyRecipients(contact: { notifyEmail: string; email: string }): string[] {
+  const list = emailList(contact.notifyEmail);
+  return list.length ? list : [contact.email];
+}
+
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }

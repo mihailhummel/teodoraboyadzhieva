@@ -9,7 +9,7 @@ import { databaseStatus } from "@/lib/store/db";
 import { defaultSettings } from "@/lib/store/defaults";
 import { syncUpcomingBookings } from "@/lib/booking/sync";
 import { isGoogleCalendarConfigured } from "@/lib/booking/google";
-import { isEmailConfigured } from "@/lib/email/send";
+import { isEmailConfigured, notifyRecipients } from "@/lib/email/send";
 import { formatDateLong, formatTime } from "@/lib/booking/time";
 import { SITE_URL } from "@/lib/site";
 
@@ -105,7 +105,7 @@ export default async function Dashboard() {
               hint="NEXT_PUBLIC_SITE_URL трябва да е истинският домейн, за да са верни картата на сайта и споделянията."
             />
           </ul>
-          <p className="mt-4 text-[0.85rem] text-muted">Известията за часове и съобщения отиват на: {settings.contact.notifyEmail}</p>
+          <p className="mt-4 text-[0.85rem] text-muted">Известията за часове и съобщения отиват на: {notifyRecipients(settings.contact).join(", ")}</p>
         </Panel>
       </div>
     </div>

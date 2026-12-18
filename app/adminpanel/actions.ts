@@ -179,7 +179,14 @@ const settingsSchema = z.object({
   contact: z.object({
     phone: z.string().trim().min(6).max(30),
     email: z.email(),
-    notifyEmail: z.email(),
+    notifyEmail: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => {
+        const parts = v.split(/[\s,;]+/).filter(Boolean);
+        return parts.length >= 1 && parts.length <= 5 && parts.every((p) => z.email().safeParse(p).success);
+      }, "Имейлите за известия трябва да са валидни адреси, разделени със запетая (до 5)."),
     street: loc(120),
     office: loc(120),
     city: loc(60),

@@ -8,7 +8,7 @@ export const defaultSettings: Settings = {
   contact: {
     phone: "+359886040920",
     email: "teodora.boyadzhieva@yahoo.com",
-    notifyEmail: process.env.NOTIFY_EMAIL || "dorchebg@gmail.com",
+    notifyEmail: process.env.NOTIFY_EMAIL || "dorchebg@gmail.com, teodora.boyadzhieva@yahoo.com",
     street: { bg: "ул. „Цар Освободител“ 97", en: "97 Tsar Osvoboditel Str." },
     office: { bg: "ет. 2, кабинет 35", en: "2nd floor, office 35" },
     city: { bg: "Шумен", en: "Shumen" },

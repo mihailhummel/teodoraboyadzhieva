@@ -68,8 +68,12 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <Field label="Имейл за клиенти">
             <input className="input" type="email" value={s.contact.email} onChange={(e) => contact("email", e.target.value)} />
           </Field>
-          <Field label="Имейл за известия" hint="Тук пристигат новите часове и съобщенията от сайта (например вашият Gmail)." className="sm:col-span-2">
-            <input className="input" type="email" value={s.contact.notifyEmail} onChange={(e) => contact("notifyEmail", e.target.value)} />
+          <Field
+            label="Имейли за известия"
+            hint="Тук пристигат новите часове и съобщенията от сайта. Може няколко адреса, разделени със запетая. Отговорите на клиентите отиват на първия."
+            className="sm:col-span-2"
+          >
+            <input className="input" type="text" inputMode="email" value={s.contact.notifyEmail} onChange={(e) => contact("notifyEmail", e.target.value)} />
           </Field>
           <Field label="Улица (BG)">
             <input className="input" value={s.contact.street.bg} onChange={(e) => contactLoc("street", "bg", e.target.value)} />

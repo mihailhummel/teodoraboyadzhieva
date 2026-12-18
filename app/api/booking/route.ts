@@ -8,7 +8,7 @@ import { syncBookingsBetween } from "@/lib/booking/sync";
 import { createCalendarEvent } from "@/lib/booking/google";
 import { buildIcs } from "@/lib/booking/ics";
 import { addDaysYmd, formatDateLong, formatTime, zonedParts, zonedToUtc } from "@/lib/booking/time";
-import { emailStatus, sendEmail } from "@/lib/email/send";
+import { emailStatus, notifyRecipients, sendEmail } from "@/lib/email/send";
 import { bookingClientEmail, bookingDoctorEmail, type BookingEmailData } from "@/lib/email/templates";
 import { formatPhone, formatPrice } from "@/lib/format";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -176,10 +176,10 @@ export async function POST(request: NextRequest) {
       html: client.html,
       text: client.text,
       // Client replies land in the practice inbox, together with the booking notifications.
-      replyTo: c.notifyEmail || c.email,
+      replyTo: notifyRecipients(c)[0],
       attachments: [{ filename: "consultation.ics", content: ics, contentType: "text/calendar" }],
     }),
-    sendEmail({ to: c.notifyEmail || c.email, subject: doctor.subject, html: doctor.html, text: doctor.text, replyTo: input.email }),
+    sendEmail({ to: notifyRecipients(c), subject: doctor.subject, html: doctor.html, text: doctor.text, replyTo: input.email }),
   ]);
   await updateBooking(booking.id, { clientEmailStatus: emailStatus(clientResult), doctorEmailStatus: emailStatus(doctorResult) }).catch((error) =>
     console.error("[booking] could not record email status", error),
