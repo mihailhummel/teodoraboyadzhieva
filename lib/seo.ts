@@ -55,6 +55,8 @@ export function buildMetadata(opts: {
     alternates: {
       canonical: absoluteUrl(opts.path),
       languages: Object.keys(languages).length ? languages : undefined,
+      // Lets feed readers and crawlers find new articles from any page.
+      types: { "application/rss+xml": [{ url: absoluteUrl("/feed.xml"), title: SITE.brand.bg }] },
     },
     openGraph: {
       type: opts.type ?? "website",

@@ -3,10 +3,14 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { checkPassword, clearSessionCookie, requireAdmin, setSessionCookie } from "@/lib/auth/session";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { ARTICLES_TAG, deleteArticle, readArticles, upsertArticle } from "@/lib/store/articles";
+import { ARTICLES_TAG, deleteArticle, hasTranslation, readArticles, upsertArticle } from "@/lib/store/articles";
+import { pingIndexNow } from "@/lib/indexnow";
+import { articleHref, href } from "@/lib/i18n/config";
+import { absoluteUrl } from "@/lib/site";
 import { SETTINGS_TAG, readSettings, saveSettings } from "@/lib/store/settings";
 import { deleteBooking, deleteMessage, getBooking, updateBooking, updateMessage } from "@/lib/store/records";
 import { newId, storageErrorMessage } from "@/lib/store/json";
@@ -112,6 +116,13 @@ export async function saveArticleAction(_prev: ActionState, formData: FormData):
     return { error: storageErrorMessage(error) };
   }
   updateTag(ARTICLES_TAG);
+  // A published (or unpublished) article changes the article page, the list and the home page.
+  if (article.status === "published" || existing?.status === "published") {
+    const paths = [articleHref("bg", article.slug), href("bg", "articles"), href("bg", "home")];
+    if (hasTranslation(article, "en")) paths.push(articleHref("en", article.slug), href("en", "articles"));
+    if (existing && existing.slug !== article.slug) paths.push(articleHref("bg", existing.slug));
+    after(() => pingIndexNow(paths.map((p) => absoluteUrl(p))));
+  }
   if (!existing) redirect(`/adminpanel/articles/${article.id}?created=1`);
   return { ok: true, message: article.status === "published" ? "Статията е запазена и публикувана." : "Черновата е запазена." };
 }
@@ -120,8 +131,12 @@ export async function deleteArticleAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (id) {
+    const removed = (await readArticles()).find((a) => a.id === id);
     await deleteArticle(id);
     updateTag(ARTICLES_TAG);
+    if (removed?.status === "published") {
+      after(() => pingIndexNow([absoluteUrl(articleHref("bg", removed.slug)), absoluteUrl(href("bg", "articles"))]));
+    }
   }
   redirect("/adminpanel/articles");
 }
